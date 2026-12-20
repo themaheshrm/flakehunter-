@@ -1,0 +1,106 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Surfaces & ink */
+  --color-canvas: #fafafa;
+  --color-surface: #ffffff;
+  --color-subtle: #f4f4f5;
+  --color-muted: #f4f4f5;
+  --color-border: #e4e4e7;
+  --color-border-strong: #d4d4d8;
+  --color-ink: #18181b;
+  --color-ink-2: #3f3f46;
+  --color-ink-3: #71717a;
+  --color-ink-4: #a1a1aa;
+
+  /* Accent: electric violet, used with restraint */
+  --color-accent: #6d4aff;
+  --color-accent-hover: #5b3be0;
+  --color-accent-soft: #f1edff;
+  --color-accent-ink: #4c2fd1;
+
+  /* Status (always paired with icon + label) */
+  --color-ok: #16a34a;
+  --color-ok-soft: #ecfdf3;
+  --color-ok-ink: #0f7a37;
+  --color-warn: #d97706;
+  --color-warn-soft: #fffbeb;
+  --color-warn-ink: #a35a04;
+  --color-bad: #dc2626;
+  --color-bad-soft: #fef2f2;
+  --color-bad-ink: #b91c1c;
+  --color-info: #2563eb;
+  --color-info-soft: #eff6ff;
+  --color-info-ink: #1d4ed8;
+
+  /* Chart categorical slots (validated reference order) */
+  --color-series-1: #257de0;
+  --color-series-2: #f47230;
+  --color-series-3: #00b894;
+  --color-series-4: #f2a600;
+  --color-series-5: #ee7fac;
+  --color-series-6: #008a17;
+  --color-series-7: #6a4ce2;
+  --color-series-8: #ec4647;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+
+  --shadow-xs: 0 1px 0 rgb(0 0 0 / 0.03);
+  --shadow-sm: 0 1px 2px rgb(16 16 20 / 0.05), 0 0 0 1px rgb(16 16 20 / 0.02);
+  --shadow-pop: 0 12px 32px -8px rgb(16 16 20 / 0.18), 0 2px 6px rgb(16 16 20 / 0.06);
+
+  --animate-fade-in: fade-in 180ms ease-out;
+  --animate-slide-up: slide-up 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-slide-in-right: slide-in-right 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-pulse-dot: pulse-dot 1.6s ease-in-out infinite;
+  --animate-shimmer: shimmer 1.4s linear infinite;
+
+  @keyframes fade-in { from { opacity: 0 } to { opacity: 1 } }
+  @keyframes slide-up { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+  @keyframes slide-in-right { from { transform: translateX(16px); opacity: 0 } to { transform: none; opacity: 1 } }
+  @keyframes pulse-dot { 0%, 100% { opacity: 1; transform: scale(1) } 50% { opacity: .45; transform: scale(.85) } }
+  @keyframes shimmer { from { background-position: -200% 0 } to { background-position: 200% 0 } }
+}
+
+@layer base {
+  * { border-color: var(--color-border); }
+  html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01", "ss03";
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  ::selection { background: var(--color-accent-soft); color: var(--color-accent-ink); }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 4px; }
+  code, pre, kbd, .font-mono { font-feature-settings: "calt" 0; }
+}
+
+@layer components {
+  .tabular { font-variant-numeric: tabular-nums; }
+  .skeleton {
+    background: linear-gradient(90deg, #f4f4f5 0%, #ececef 50%, #f4f4f5 100%);
+    background-size: 200% 100%;
+    animation: var(--animate-shimmer);
+    border-radius: 4px;
+  }
+  .scroll-thin { scrollbar-width: thin; scrollbar-color: #d4d4d8 transparent; }
+  .grid-dots {
+    background-image: radial-gradient(circle at 1px 1px, #e4e4e7 1px, transparent 0);
+    background-size: 16px 16px;
+  }
+}
+
+@media print {
+  body { background: white; }
+  .no-print { display: none !important; }
+  .print-only { display: block !important; }
+}
