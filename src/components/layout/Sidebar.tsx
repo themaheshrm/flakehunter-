@@ -6,6 +6,7 @@ import {
   Bot,
   FlaskConical,
   FolderGit2,
+  Globe,
   GitPullRequest,
   History,
   LayoutDashboard,
@@ -87,6 +88,14 @@ export function Sidebar() {
       <div className="space-y-0.5 border-t border-border px-2.5 py-2.5">
         <Item to="/docs" label="Documentation" icon={BookOpen} collapsed={collapsed} />
         <Item to="/status" label="System Status" icon={Activity} collapsed={collapsed} />
+        <a
+          href="/"
+          title={collapsed ? "FlakeHunter website" : undefined}
+          className={cn("flex h-8 items-center gap-2.5 rounded-md px-2.5 text-[13px] font-medium text-ink-3 transition-colors hover:bg-black/[0.035] hover:text-ink", collapsed && "justify-center px-0")}
+        >
+          <Globe className="size-4 shrink-0" />
+          {!collapsed && <span className="truncate">Website</span>}
+        </a>
         <NavLink
           to="/settings#profile"
           className={cn("mt-1 flex items-center gap-2.5 rounded-md px-2 py-1.5 hover:bg-black/[0.035]", collapsed && "justify-center px-0")}

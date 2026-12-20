@@ -28,7 +28,7 @@ export class RouteErrorBoundary extends Component<{ children?: ReactNode }, Stat
           <Button onClick={() => this.setState({ error: null })}>
             <RotateCcw /> Try again
           </Button>
-          <Button variant="ghost" onClick={() => (window.location.href = "/")}>Go to Overview</Button>
+          <Button variant="ghost" onClick={() => (window.location.href = "/app/")}>Go to Overview</Button>
         </div>
       </div>
     );

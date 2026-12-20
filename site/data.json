@@ -1,0 +1,24 @@
+{
+  "_note": "Fill from real runs/. Any null value renders as an em dash on the page.",
+  "repo": null,
+  "test_id": null,
+  "root_cause": null,
+  "evidence": null,
+  "baseline": { "runs": null, "failures": null },
+  "after": { "runs": null, "failures": null },
+  "quality_gate": null,
+  "attempts": null,
+  "max_attempts": null,
+  "cost_inr": null,
+  "cost_usd": null,
+  "duration_seconds": null,
+  "checkpoint": null,
+  "pr_url": null,
+  "morning_report": {
+    "tests_scanned": null,
+    "flaky_found": null,
+    "fixed_verified": null,
+    "needs_human": null,
+    "prs_opened": null
+  }
+}

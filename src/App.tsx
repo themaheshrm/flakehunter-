@@ -32,7 +32,7 @@ export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <BrowserRouter>
+        <BrowserRouter basename="/app">
           <NewAnalysisProvider>
             <Routes>
               <Route element={<AppShell />}>

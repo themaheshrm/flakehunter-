@@ -13,6 +13,11 @@ npm install
 npm run dev            # http://localhost:5173
 ```
 
+- `/` is the landing page (`site/index.html`, one self-contained file; numbers come from `site/data.json`)
+- `/app/` is the dashboard (`/app/agents`, `/app/receipts`, ...). Old root paths such as `/agents` redirect there.
+
+When hosting the build (`dist/`), add a rewrite from `/app/*` to `/app/index.html`.
+
 Optional backend (FastAPI). The dev server proxies `/api` to it:
 
 ```bash
