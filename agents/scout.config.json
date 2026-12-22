@@ -1,0 +1,6 @@
+{
+  "reruns": 50,
+  "targetDir": "../target-repo",
+  "testDir": "test",
+  "timeoutMs": 60000
+}
