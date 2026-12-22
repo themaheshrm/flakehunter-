@@ -44,7 +44,8 @@ function classify(passes: number, failures: number): TestClassification {
 }
 
 export function summarize(lines: readonly LogLine[], options: { runId: string; plannedReruns: number; now?: Date }): RunSummary {
-  const reruns = committedReruns(lines);
+  // Only this run's reruns: a night-shift log holds several Scout cycles and verification runs.
+  const reruns = committedReruns(lines, options.runId);
   const acc = new Map<string, { file: string; name: string; passes: number; failures: number; skips: number; failedReruns: number[]; errors: string[] }>();
 
   for (const { tests } of reruns) {

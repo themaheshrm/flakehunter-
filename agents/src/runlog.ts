@@ -42,7 +42,24 @@ export interface RerunLine {
   readonly stderrTail?: string;
 }
 
-export type LogLine = TestLine | RerunLine;
+/** A night-shift step (diagnosis, fix, gate decision, ...): everything that is not a test result. */
+export interface EventLine {
+  readonly type: "event";
+  readonly ts: string;
+  readonly shiftId: string;
+  readonly cycle: number;
+  readonly phase: string;
+  readonly kind: string;
+  readonly testId?: string;
+  readonly data?: unknown;
+}
+
+export type LogLine = TestLine | RerunLine | EventLine;
+
+export async function appendEvent(logPath: string, event: Omit<EventLine, "type" | "ts">): Promise<void> {
+  const line: EventLine = { type: "event", ts: new Date().toISOString(), ...event };
+  await appendFile(logPath, JSON.stringify(line) + "\n", "utf8");
+}
 
 export interface RerunRecord {
   readonly runId: string;
@@ -97,6 +114,7 @@ export function parseLog(text: string): ParsedLog {
     try {
       const v = JSON.parse(raw) as Partial<LogLine>;
       if ((v.type === "test" || v.type === "rerun") && typeof v.rerun === "number" && typeof v.attempt === "string") lines.push(v as LogLine);
+      else if (v.type === "event" && typeof (v as Partial<EventLine>).kind === "string") lines.push(v as LogLine);
       else malformedLines++;
     } catch {
       malformedLines++;
@@ -123,7 +141,8 @@ export interface CommittedRerun {
  * The committed attempt of each rerun number, in rerun order. For a rerun committed more than once (see the note at
  * the top of this file), the attempt whose commit line comes last in the log wins.
  */
-export function committedReruns(lines: readonly LogLine[]): CommittedRerun[] {
+export function committedReruns(lines: readonly LogLine[], runId?: string): CommittedRerun[] {
+  if (runId !== undefined) lines = lines.filter((l) => l.type !== "event" && l.runId === runId);
   const winner = new Map<number, RerunLine>();
   for (const line of lines) if (line.type === "rerun") winner.set(line.rerun, line);
   const tests = new Map<string, TestLine[]>();
