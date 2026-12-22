@@ -88,7 +88,19 @@ function printSummary(summary: RunSummary): void {
 }
 
 async function main(): Promise<void> {
-  const { values } = parseArgs({ options: { runs: { type: "string" }, new: { type: "boolean", default: false } } });
+  const { values } = parseArgs({
+    options: {
+      runs: { type: "string" },
+      new: { type: "boolean", default: false },
+      hours: { type: "string" },
+      "budget-usd": { type: "string" },
+      only: { type: "string" },
+    },
+  });
+  if (values.hours !== undefined) {
+    const { runNightShift } = await import("./night-shift-main.ts");
+    return runNightShift({ hours: values.hours, budgetUsd: values["budget-usd"], only: values.only, fresh: values.new ?? false });
+  }
   const config = await loadConfig();
   await mkdir(RUNS_DIR, { recursive: true });
 

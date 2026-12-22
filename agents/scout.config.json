@@ -2,5 +2,18 @@
   "reruns": 50,
   "targetDir": "../target-repo",
   "testDir": "test",
-  "timeoutMs": 60000
+  "timeoutMs": 60000,
+  "nightShift": {
+    "scoutReruns": 50,
+    "maxAttempts": 3,
+    "budgetUsd": 2,
+    "model": "gemini:gemini-2.5-flash",
+    "usdInrRate": 85,
+    "sonarMode": "auto",
+    "sonarBranchWaitMinutes": 3,
+    "sonarTimeoutMinutes": 15,
+    "minFixConfidence": 0.6,
+    "baseBranch": "main",
+    "llmMaxRetries": 5
+  }
 }

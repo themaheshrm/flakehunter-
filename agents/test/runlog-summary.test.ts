@@ -37,7 +37,7 @@ describe("run log", () => {
     const commit = lines.at(-1);
     assert.ok(commit?.type === "rerun");
     assert.deepEqual(commit.counts, { pass: 1, fail: 1, skip: 0 });
-    for (const l of lines) assert.equal(l.startedAt, "2026-12-22T10:00:01.000Z");
+    for (const l of lines) assert.equal(l.type !== "event" && l.startedAt, "2026-12-22T10:00:01.000Z");
   });
 
   test("parseLog ignores a line cut off mid-write and counts it", () => {
@@ -104,7 +104,7 @@ describe("summary", () => {
   });
 
   test("a rerun whose process reported nothing is counted as without results", () => {
-    const s = summarize(roundTrip(rerunToLines(record(1, "z", []))), { runId: "r", plannedReruns: 1 });
+    const s = summarize(roundTrip(rerunToLines(record(1, "z", []))), { runId: "run-x", plannedReruns: 1 });
     assert.equal(s.completedReruns, 1);
     assert.equal(s.rerunsWithoutResults, 1);
     assert.equal(s.tests.length, 0);
