@@ -15,7 +15,7 @@ one durable [Omega](https://www.npmjs.com/package/@future-agi/omega-core) workfl
 | **Diagnostician** | LLM (Gemini via Omega) that names the root cause (shared state / test order / timing / randomness / network / other) and must cite rerun numbers that really failed. | `agents/src/agents.ts`, `evidence.ts` |
 | **Fixer** | LLM that writes a minimal patch on branch `flakehunter/<test>`, or quarantines the test with a reason when it is not confident. A deterministic guard rejects patches that skip, delete or rename the test. | `agents/src/agents.ts`, `fixer-guard.ts` |
 | **Gatekeeper** | Deterministic, no LLM: N verification reruns, one full-suite run against Scout's baseline, and the SonarQube Cloud quality gate. Sends exact failures back to the Fixer. | `agents/src/gatekeeper.ts`, `sonar.ts` |
-| **Reporter** | Writes a Proof Receipt JSON per test (root cause, evidence, before → after, confidence, suite, Sonar gate, attempts, LLM cost, duration) and a summary per shift. A morning report built from these files is not in the repo yet. | `agents/src/receipt.ts` |
+| **Reporter** | Writes a Proof Receipt JSON per test (root cause, evidence, before → after, confidence, suite, Sonar gate, attempts, LLM cost, duration) and a summary per shift; `morning-report.ts` turns a shift into a [morning report](#morning-report). | `agents/src/receipt.ts`, `morning-report.ts` |
 
 ## Architecture
 
@@ -128,6 +128,12 @@ on `deadline reached`: 948 Scout cycles, 1000 passes, 944 idle waits. Every cycl
 
 (Logs are gzipped: each raw log is about 270 MB, over GitHub's 100 MB file limit.)
 
+## Morning report
+
+[reports/morning-2026-12-23.html](reports/morning-2026-12-23.html) ([Markdown](reports/morning-2026-12-23.md)): the 7-hour
+shift of 23 Dec 2026, built only from its log, summary and the receipts. Regenerate it with
+`cd agents && node src/morning-report.ts --shift shift-20261223-034217-10f3`.
+
 ## Verification math
 
 If a test fails with probability *p* per run, a fix that changed nothing still passes N reruns in a row with
@@ -145,8 +151,8 @@ pass all 29 with probability 0.9^29 ≈ 4.7%, so 0/29 gives 95.3% confidence. Fo
 ## Tools used
 
 - **Claude Code** built the agent pipeline in `agents/` (Scout, Diagnostician, Fixer, Gatekeeper, receipts, night
-  shift), the flaky `target-repo/`, and wrote this README.
-- **Tirion**: planned for the SonarQube issue fixes on `main` and the morning report. Neither is in the repo yet.
+  shift, morning report), the flaky `target-repo/`, and wrote this README.
+- **Tirion**: planned for the SonarQube issue fixes on `main`; not in the repo yet.
 - **Google Gemini** (`gemini-3.5-flash-lite`) through Omega for the two LLM agents.
 - **SonarQube Cloud** for the quality gate; **GitHub CLI** for the PRs.
 

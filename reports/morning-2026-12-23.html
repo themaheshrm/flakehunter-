@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlakeHunter Night Shift — 23 Dec 2026</title>
+<style>
+  :root { --ink:#1b1f24; --muted:#5d6670; --line:#e3e6ea; --bg:#f7f8fa; --card:#fff; --ok:#1a7f4b; --okbg:#e6f4ec; --warn:#9a5b00; --warnbg:#fdf1de; --accent:#2f5bd3; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:1180px; margin:0 auto; padding:40px 24px 56px; }
+  h1 { font-size:28px; margin:0 0 4px; letter-spacing:-0.01em; }
+  h2 { font-size:18px; margin:36px 0 12px; }
+  .meta { color:var(--muted); margin:0 0 24px; }
+  code { font:13px ui-monospace,SFMono-Regular,Consolas,monospace; background:#eef0f3; padding:1px 5px; border-radius:4px; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .label { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+  .value { font-size:20px; font-weight:600; margin-top:4px; font-variant-numeric:tabular-nums; }
+  .sub { color:var(--muted); font-size:13px; margin-top:2px; }
+  .note { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:8px; padding:12px 16px; margin-top:16px; color:#2c333a; }
+  .tablewrap { overflow-x:auto; background:var(--card); border:1px solid var(--line); border-radius:10px; }
+  table { border-collapse:collapse; width:100%; min-width:1000px; }
+  th, td { text-align:left; vertical-align:top; padding:10px 12px; border-bottom:1px solid var(--line); font-size:14px; }
+  th { background:#fafbfc; color:var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.03em; }
+  tr:last-child td { border-bottom:none; }
+  td.test { font-weight:600; white-space:nowrap; }
+  td.evidence { color:#2c333a; max-width:340px; }
+  td.num { white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; font-weight:600; }
+  .badge.ok { color:var(--ok); background:var(--okbg); }
+  .badge.warn { color:var(--warn); background:var(--warnbg); }
+  .badge.none { color:var(--muted); background:#eef0f3; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .calm { background:var(--okbg); color:var(--ok); border-radius:8px; padding:12px 16px; margin:0; font-weight:500; }
+  footer { margin-top:44px; padding-top:20px; border-top:1px solid var(--line); color:var(--muted); }
+  footer .tag { color:var(--ink); font-weight:700; font-size:17px; margin-bottom:6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>FlakeHunter Night Shift — 23 Dec 2026</h1>
+  <p class="meta">Shift <code>shift-20261223-034217-10f3</code> · ended: deadline reached</p>
+
+  <div class="stats">
+    <div class="stat"><div class="label">Start</div><div class="value">2026-12-23 03:42:17 UTC</div><div class="sub">2026-12-23 09:12:17 IST</div></div>
+    <div class="stat"><div class="label">End</div><div class="value">2026-12-23 10:42:27 UTC</div><div class="sub">2026-12-23 16:12:27 IST</div></div>
+    <div class="stat"><div class="label">Duration</div><div class="value">7 h 00 min 10 s</div></div>
+    <div class="stat"><div class="label">Cycles</div><div class="value">948</div></div>
+    <div class="stat"><div class="label">Test executions</div><div class="value">615,550</div><div class="sub">47,350 suite reruns × 13 tests</div></div>
+    <div class="stat"><div class="label">Flaky tests found</div><div class="value">4</div></div>
+    <div class="stat"><div class="label">VERIFIED</div><div class="value">4</div></div>
+    <div class="stat"><div class="label">NEEDS_HUMAN</div><div class="value">0</div></div>
+    <div class="stat"><div class="label">PRs opened</div><div class="value">0 tonight</div><div class="sub">4 fix PRs from the receipts</div></div>
+    <div class="stat"><div class="label">LLM cost tonight</div><div class="value">$0.0000 / ₹0.00</div><div class="sub">estimated, Omega list price</div></div>
+    <div class="stat"><div class="label">LLM cost of the fixes</div><div class="value">$0.0350 / ₹2.97</div><div class="sub">estimated, Omega list price</div></div>
+  </div>
+  <p class="sub">INR uses a fixed rate 85 INR/USD from scout.config.json, not a live exchange rate.</p>
+
+  <div class="note"><strong>Why tonight shows no new work:</strong> every flaky test already had a VERIFIED fix in an open PR (verified by shift <code>shift-20261222-183410-0681</code>), so each cycle reported it as “fix pending” and did not redo it. Before → after, confidence, Sonar gate and attempts come from those receipts; “Seen tonight” is this shift's own Scout data, measured on the code before the fixes were merged.</div>
+
+  <h2>Flaky tests</h2>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Test</th><th>Root cause</th><th>Evidence</th><th>Before → after</th><th>Seen tonight</th><th>Confidence</th><th>Sonar gate</th><th>Attempts</th><th>Status</th><th>PR</th></tr></thead>
+    <tbody>
+<tr>
+  <td class="test">quote › quote arrives within 22 ms</td>
+  <td>Timing</td>
+  <td class="evidence">The test failed 5 out of 50 reruns with a 'timed out after 22 ms' error. cited reruns 5, 12, 25, 30, 33</td>
+  <td class="num">5/50 → 0/29</td>
+  <td class="num">3,607/47,350 (7.6%)</td>
+  <td>95% target · 95.3% achieved</td>
+  <td><a href="https://sonarcloud.io/summary/new_code?id=themaheshrm_flakehunter&amp;pullRequest=7"><span class="badge ok">OK</span></a></td>
+  <td class="num">1</td>
+  <td><span class="badge ok">VERIFIED</span></td>
+  <td><a href="https://github.com/themaheshrm/flakehunter-/pull/7">#7</a></td>
+</tr>
+<tr>
+  <td class="test">codes › generated code has exactly 3 digits</td>
+  <td>Randomness</td>
+  <td class="evidence">The test failed in reruns 4, 8, 31, 35, and 43 because the generated code was missing leading zeros and had fewer than 3 digits. (5 out of 50 runs failed (10.0% failure rate)) cited reruns 4, 8, 31, 35, 43</td>
+  <td class="num">5/50 → 0/29</td>
+  <td class="num">4,811/47,350 (10.2%)</td>
+  <td>95% target · 95.3% achieved</td>
+  <td><a href="https://sonarcloud.io/summary/new_code?id=themaheshrm_flakehunter&amp;pullRequest=6"><span class="badge ok">OK</span></a></td>
+  <td class="num">1</td>
+  <td><span class="badge ok">VERIFIED</span></td>
+  <td><a href="https://github.com/themaheshrm/flakehunter-/pull/6">#6</a></td>
+</tr>
+<tr>
+  <td class="test">report › report lists the users table</td>
+  <td>Test order</td>
+  <td class="evidence">The test fails with database not migrated when test/migrate.test.js runs after it. (test/migrate.test.js before: 26 runs, 0 failures; after: 24 runs, 24 failures) cited reruns 4, 5, 6, 10, 11</td>
+  <td class="num">24/50 → 0/20</td>
+  <td class="num">23,687/47,350 (50.0%)</td>
+  <td>95% target · 100.0% achieved</td>
+  <td><a href="https://sonarcloud.io/summary/new_code?id=themaheshrm_flakehunter&amp;pullRequest=5"><span class="badge ok">OK</span></a></td>
+  <td class="num">1</td>
+  <td><span class="badge ok">VERIFIED</span></td>
+  <td><a href="https://github.com/themaheshrm/flakehunter-/pull/5">#5</a></td>
+</tr>
+<tr>
+  <td class="test">pricing › book costs its catalog price</td>
+  <td>Shared state</td>
+  <td class="evidence">When test/coupon.test.js runs before test/pricing.test.js, the test fails 100% of the time (26 runs, 26 failures). (before: 26 runs, 26 failures; after: 24 runs, 0 failures) cited reruns 2, 4, 6, 7, 8</td>
+  <td class="num">26/50 → 0/20</td>
+  <td class="num">23,686/47,350 (50.0%)</td>
+  <td>95% target · 100.0% achieved</td>
+  <td><a href="https://sonarcloud.io/summary/new_code?id=themaheshrm_flakehunter&amp;pullRequest=4"><span class="badge ok">OK</span></a></td>
+  <td class="num">3</td>
+  <td><span class="badge ok">VERIFIED</span></td>
+  <td><a href="https://github.com/themaheshrm/flakehunter-/pull/4">#4</a></td>
+</tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>Needs a human</h2>
+  <p class="calm">Nothing needs a human tonight.</p>
+
+  <h2>Resume events</h2>
+  <p>0. The shift ran in one process: no rerun is recorded twice and the longest gap between log lines is 41 s. (Resumes are printed to the console as &quot;RESUMED from checkpoint&quot;, not written to the log; the log shows no sign of one.)</p>
+
+  <footer>
+    <div class="tag">Every PR comes with proof.</div>
+    Run log: <a href="../agents/runs/shift-20261223-034217-10f3.jsonl.gz">shift-20261223-034217-10f3.jsonl.gz</a> ·
+    Shift summary: <a href="../agents/runs/shift-20261223-034217-10f3-shift-summary.json">shift-20261223-034217-10f3-shift-summary.json</a> ·
+    SonarQube Cloud: <a href="https://sonarcloud.io/project/overview?id=themaheshrm_flakehunter">themaheshrm_flakehunter</a>
+  </footer>
+</main>
+</body>
+</html>
