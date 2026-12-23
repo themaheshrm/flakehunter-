@@ -10,6 +10,7 @@ import { createWorkflowCheckpointer, FileWorkflowRunStore } from "@future-agi/om
 import { ghPath, run } from "./git.ts";
 import { Llm } from "./llm.ts";
 import { createNightShiftWorkflow, defaultWorktreesDir, ensureDirs, initialShiftState, MAX_TICKS, type NightShiftConfig, type ShiftPaths, type ShiftState } from "./night-shift.ts";
+import { writeShiftSummary } from "./shift-summary.ts";
 import { sonarConfigFromEnv } from "./sonar.ts";
 
 const AGENTS_DIR = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
@@ -125,7 +126,7 @@ export async function runNightShift(opts: { hours: string; budgetUsd?: string; o
   }
   if (!final) return;
   const summaryPath = path.join(RUNS_DIR, `${pointer.shiftId}-shift-summary.json`);
-  await writeFile(summaryPath, JSON.stringify({ shiftId: final.shiftId, startedAt: final.startedAt, deadline: final.deadline, finishedAt: new Date().toISOString(), doneReason: final.doneReason, cycles: final.cycle, ticks: final.ticks, spend: final.spend, handled: final.handled }, null, 2) + "\n", "utf8");
+  await writeShiftSummary({ shiftId: final.shiftId, startedAt: final.startedAt, deadline: final.deadline, finishedAt: new Date().toISOString(), ...(final.doneReason ? { doneReason: final.doneReason } : {}), cycles: final.cycle, ticks: final.ticks, spend: final.spend, handled: final.handled }, pointer.config.usdInrRate);
   log(`shift done (${final.doneReason}): ${final.cycle} cycle(s), $${final.spend.usd.toFixed(4)} spent`);
   for (const [testId, h] of Object.entries(final.handled)) log(`  ${h.status.padEnd(17)} ${testId}`);
   log(`wrote ${summaryPath}`);

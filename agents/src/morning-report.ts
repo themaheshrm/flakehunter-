@@ -21,7 +21,7 @@ const DASH = "—";
 
 // ------------------------------------------------------------------------------------------------ data
 
-interface ShiftSummary {
+export interface ShiftSummary {
   shiftId: string;
   startedAt: string;
   deadline: string;
@@ -32,7 +32,7 @@ interface ShiftSummary {
   spend?: { usd: number; calls: number };
 }
 
-interface Receipt {
+export interface Receipt {
   shiftId: string;
   testId: string;
   status: string;
@@ -47,7 +47,7 @@ interface Receipt {
   llm?: { costUsd?: number; costInr?: number; usdInrRate?: number } | null;
 }
 
-interface LogStats {
+export interface LogStats {
   committedReruns: number;
   testExecutions: number;
   perTest: Map<string, { runs: number; failures: number }>;
@@ -58,9 +58,11 @@ interface LogStats {
   lastTs?: string;
   /** finishedAt (ms) of every committed rerun, for the activity chart. */
   rerunTimes: number[];
+  /** The data of the last triage event (flaky tests and fixes pending in PRs). */
+  lastTriage?: { flaky?: { testId: string; failures: number; runs: number }[]; pending?: { testId: string; pr: number; url: string }[] };
 }
 
-async function readLogStats(shiftId: string): Promise<{ stats: LogStats; file: string }> {
+export async function readLogStats(shiftId: string): Promise<{ stats: LogStats; file: string }> {
   const raw = path.join(RUNS_DIR, `${shiftId}.jsonl`);
   const gz = `${raw}.gz`;
   const file = fs.existsSync(raw) ? raw : gz;
@@ -94,13 +96,14 @@ async function readLogStats(shiftId: string): Promise<{ stats: LogStats; file: s
     } else if (e.type === "event") {
       const k = e.kind as string;
       stats.eventKinds[k] = (stats.eventKinds[k] ?? 0) + 1;
+      if (k === "triage") stats.lastTriage = e.data as LogStats["lastTriage"];
     }
   }
   stats.committedReruns = seenReruns.size;
   return { stats, file };
 }
 
-async function readReceipts(): Promise<Receipt[]> {
+export async function readReceipts(): Promise<Receipt[]> {
   const dir = path.join(RUNS_DIR, "receipts");
   const files = (await readdir(dir)).filter((f) => f.endsWith(".json")).sort();
   return Promise.all(files.map(async (f) => JSON.parse(await readFile(path.join(dir, f), "utf8")) as Receipt));

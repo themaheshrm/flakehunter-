@@ -1,4 +1,5 @@
 {
+  "schema": "flakehunter.shift-summary/v2",
   "shiftId": "shift-20261223-034217-10f3",
   "startedAt": "2026-12-23T03:42:17.253Z",
   "deadline": "2026-12-23T10:42:17.253Z",
@@ -13,5 +14,130 @@
     "totalTokens": 0,
     "calls": 0
   },
-  "handled": {}
+  "handled": {},
+  "headline": "7 h 00 min 10 s unattended, 615,550 test runs, 4 flaky tests: none worked on, 4 with a fix pending in a PR. Ended: deadline reached.",
+  "time": {
+    "hoursRequested": 7,
+    "durationSeconds": 25210,
+    "duration": "7 h 00 min 10 s",
+    "startedAtIst": "2026-12-23T09:12:17+05:30",
+    "finishedAtIst": "2026-12-23T16:12:27+05:30",
+    "ranToDeadline": true
+  },
+  "passes": {
+    "used": 1000,
+    "limit": 1000,
+    "pacedFor": 950,
+    "minPassSeconds": 26.5,
+    "idleWaits": 944
+  },
+  "work": {
+    "scoutCycles": 948,
+    "suiteReruns": 47350,
+    "testsInSuite": 13,
+    "testExecutions": 615550,
+    "firstLogLine": "2026-12-23T03:42:20.529Z",
+    "lastLogLine": "2026-12-23T10:42:17.265Z"
+  },
+  "tests": {
+    "flaky": [
+      {
+        "testId": "test/codes.test.js > generated code has exactly 3 digits",
+        "failuresTonight": 4811,
+        "runsTonight": 47350,
+        "failureRateTonight": 0.1016,
+        "rootCause": "randomness",
+        "outcomeTonight": "fix pending in PR #6",
+        "pullRequest": {
+          "number": 6,
+          "url": "https://github.com/themaheshrm/flakehunter-/pull/6"
+        },
+        "receipt": "agents/runs/receipts/codes-generated-code-has-exactly-3-digits.json",
+        "receiptStatus": "VERIFIED",
+        "verifiedByShift": "shift-20261222-183410-0681",
+        "beforeAfter": "5/50 → 0/29"
+      },
+      {
+        "testId": "test/pricing.test.js > book costs its catalog price",
+        "failuresTonight": 23686,
+        "runsTonight": 47350,
+        "failureRateTonight": 0.5002,
+        "rootCause": "shared_state",
+        "outcomeTonight": "fix pending in PR #4",
+        "pullRequest": {
+          "number": 4,
+          "url": "https://github.com/themaheshrm/flakehunter-/pull/4"
+        },
+        "receipt": "agents/runs/receipts/pricing-book-costs-its-catalog-price.json",
+        "receiptStatus": "VERIFIED",
+        "verifiedByShift": "shift-20261222-183410-0681",
+        "beforeAfter": "26/50 → 0/20"
+      },
+      {
+        "testId": "test/quote.test.js > quote arrives within 22 ms",
+        "failuresTonight": 3607,
+        "runsTonight": 47350,
+        "failureRateTonight": 0.0762,
+        "rootCause": "timing",
+        "outcomeTonight": "fix pending in PR #7",
+        "pullRequest": {
+          "number": 7,
+          "url": "https://github.com/themaheshrm/flakehunter-/pull/7"
+        },
+        "receipt": "agents/runs/receipts/quote-quote-arrives-within-22-ms.json",
+        "receiptStatus": "VERIFIED",
+        "verifiedByShift": "shift-20261222-183410-0681",
+        "beforeAfter": "5/50 → 0/29"
+      },
+      {
+        "testId": "test/report.test.js > report lists the users table",
+        "failuresTonight": 23687,
+        "runsTonight": 47350,
+        "failureRateTonight": 0.5003,
+        "rootCause": "test_order",
+        "outcomeTonight": "fix pending in PR #5",
+        "pullRequest": {
+          "number": 5,
+          "url": "https://github.com/themaheshrm/flakehunter-/pull/5"
+        },
+        "receipt": "agents/runs/receipts/report-report-lists-the-users-table.json",
+        "receiptStatus": "VERIFIED",
+        "verifiedByShift": "shift-20261222-183410-0681",
+        "beforeAfter": "24/50 → 0/20"
+      }
+    ],
+    "stableCount": 9,
+    "stable": [
+      "test/codes.test.js > generated code is numeric",
+      "test/coupon.test.js > coupon takes 50% off a book",
+      "test/migrate.test.js > migrate creates two tables",
+      "test/pricing.test.js > unknown sku throws",
+      "test/quote.test.js > withTimeout rejects a promise that never settles",
+      "test/util.test.js > util > add sums two numbers",
+      "test/util.test.js > util > chunk splits arrays",
+      "test/util.test.js > util > clamp keeps values in range",
+      "test/util.test.js > util > slugify makes url-safe slugs"
+    ],
+    "alwaysFailing": []
+  },
+  "outcomesTonight": {},
+  "resumes": {
+    "count": 0,
+    "evidence": "inferred: no rerun recorded twice, longest gap between log lines 41 s (resumes are printed to the console, not written to the log)",
+    "duplicateReruns": 0,
+    "longestLogGapSeconds": 41.3
+  },
+  "cost": {
+    "usd": 0,
+    "inr": 0,
+    "llmCalls": 0,
+    "note": "Estimated: Omega list price × reported tokens; INR at a fixed rate of 85 from scout.config.json, not a live exchange rate."
+  },
+  "files": {
+    "log": "agents/runs/shift-20261223-034217-10f3.jsonl.gz",
+    "logNote": "gzipped JSON Lines; every line has a timestamp",
+    "receipts": "agents/runs/receipts/",
+    "morningReport": "reports/morning-2026-12-23.html",
+    "sonarQubeProject": "https://sonarcloud.io/project/overview?id=themaheshrm_flakehunter"
+  }
 }
