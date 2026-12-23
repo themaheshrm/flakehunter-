@@ -5,59 +5,185 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FlakeHunter Night Shift — 23 Dec 2026</title>
 <style>
-  :root { --ink:#1b1f24; --muted:#5d6670; --line:#e3e6ea; --bg:#f7f8fa; --card:#fff; --ok:#1a7f4b; --okbg:#e6f4ec; --warn:#9a5b00; --warnbg:#fdf1de; --accent:#2f5bd3; }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
-  main { max-width:1180px; margin:0 auto; padding:40px 24px 56px; }
-  h1 { font-size:28px; margin:0 0 4px; letter-spacing:-0.01em; }
-  h2 { font-size:18px; margin:36px 0 12px; }
-  .meta { color:var(--muted); margin:0 0 24px; }
-  code { font:13px ui-monospace,SFMono-Regular,Consolas,monospace; background:#eef0f3; padding:1px 5px; border-radius:4px; }
-  .stats { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; }
-  .stat { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  :root { color-scheme: light; --ink:#191919; --muted:#666666; --line:#e3e6ea; --bg:#f6f7f9; --card:#ffffff; --soft:#f0f2f5;
+    --series-1:#257de0; --accent:#257de0; --ok:#0b7a33; --okbg:#e3f4e8; --warn:#8a5300; --warnbg:#fdf0d9; --hero1:#0f1b33; --hero2:#1d3a7a; }
+  @media (prefers-color-scheme: dark) {
+    :root { color-scheme: dark; --ink:#efefef; --muted:#9c9c9c; --line:#2c3036; --bg:#121417; --card:#191919; --soft:#22262b;
+      --series-1:#338ced; --accent:#5aa2f0; --ok:#5fd38a; --okbg:#173525; --warn:#f2b250; --warnbg:#3a2a10; --hero1:#0b1324; --hero2:#16305f; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:1180px; margin:0 auto; padding:0 24px 56px; }
+  header.hero { background:linear-gradient(135deg,var(--hero1),var(--hero2)); color:#fff; padding:44px 0 40px; margin-bottom:28px; }
+  header.hero .in { max-width:1180px; margin:0 auto; padding:0 24px; }
+  .kicker { text-transform:uppercase; letter-spacing:.12em; font-size:12px; opacity:.75; }
+  h1 { font-size:34px; margin:6px 0 8px; letter-spacing:-0.015em; }
+  .tagline { font-size:18px; opacity:.92; margin:0; }
+  .heroline { margin-top:18px; display:flex; flex-wrap:wrap; gap:10px; }
+  .pill { background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.22); border-radius:999px; padding:4px 12px; font-size:13px; }
+  h2 { font-size:20px; margin:44px 0 6px; }
+  .lede { color:var(--muted); margin:0 0 14px; max-width:820px; }
+  code { font:13px ui-monospace,SFMono-Regular,Consolas,monospace; background:var(--soft); padding:1px 5px; border-radius:4px; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fill,minmax(205px,1fr)); gap:12px; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
   .label { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
-  .value { font-size:20px; font-weight:600; margin-top:4px; font-variant-numeric:tabular-nums; }
+  .value { font-size:21px; font-weight:650; margin-top:4px; font-variant-numeric:tabular-nums; }
   .sub { color:var(--muted); font-size:13px; margin-top:2px; }
-  .note { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:8px; padding:12px 16px; margin-top:16px; color:#2c333a; }
-  .tablewrap { overflow-x:auto; background:var(--card); border:1px solid var(--line); border-radius:10px; }
-  table { border-collapse:collapse; width:100%; min-width:1000px; }
+  .note { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:10px; padding:12px 16px; margin-top:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; }
+  svg { width:100%; height:auto; display:block; font-family:inherit; }
+  svg .band { fill:var(--soft); stroke:var(--line); }
+  svg .bandt { fill:var(--muted); font-size:13px; font-weight:600; }
+  svg .node rect { fill:var(--card); stroke:var(--line); stroke-width:1.5; }
+  svg .node.gate rect { stroke:var(--accent); stroke-width:2; }
+  svg .node.ok rect { fill:var(--okbg); stroke:var(--ok); }
+  svg .node.warn rect { fill:var(--warnbg); stroke:var(--warn); stroke-dasharray:4 3; }
+  svg .node.note rect { fill:transparent; stroke-dasharray:2 3; }
+  svg .nt { fill:var(--ink); font-size:14px; font-weight:700; }
+  svg .ns { fill:var(--muted); font-size:11.5px; }
+  svg .edge { fill:none; stroke:var(--muted); stroke-width:1.6; }
+  svg .edge.retry { stroke:var(--warn); stroke-dasharray:5 4; }
+  svg .edge.loop { stroke:var(--accent); stroke-dasharray:5 4; }
+  svg .ahead { fill:var(--muted); }
+  svg .el { fill:var(--muted); font-size:11.5px; }
+  svg .grid { stroke:var(--line); stroke-width:1; }
+  svg .axis { stroke:var(--muted); stroke-width:1; }
+  svg .tick { fill:var(--muted); font-size:12px; font-variant-numeric:tabular-nums; }
+  svg .blabel { fill:var(--ink); font-size:13px; font-weight:600; }
+  svg .bvalue { fill:var(--ink); font-size:13px; font-variant-numeric:tabular-nums; }
+  svg .after { fill:var(--ok); font-size:13px; font-weight:600; }
+  svg .mark { fill:var(--series-1); }
+  svg .hit:hover .mark, svg .hit:focus .mark { opacity:.75; }
+  svg .hit:focus { outline:none; }
+  details { margin-top:10px; color:var(--muted); font-size:14px; }
+  details table { min-width:0; width:auto; }
+  .tablewrap { overflow-x:auto; background:var(--card); border:1px solid var(--line); border-radius:12px; }
+  table { border-collapse:collapse; width:100%; min-width:900px; }
+  th, td { hyphens:auto; }
   th, td { text-align:left; vertical-align:top; padding:10px 12px; border-bottom:1px solid var(--line); font-size:14px; }
-  th { background:#fafbfc; color:var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.03em; }
+  th { background:var(--soft); color:var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.03em; }
   tr:last-child td { border-bottom:none; }
-  td.test { font-weight:600; white-space:nowrap; }
-  td.evidence { color:#2c333a; max-width:340px; }
+  td.test { font-weight:600; min-width:130px; }
+  td.evidence { min-width:220px; }
   td.num { white-space:nowrap; font-variant-numeric:tabular-nums; }
-  .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; font-weight:600; }
+  .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; font-weight:650; white-space:nowrap; }
   .badge.ok { color:var(--ok); background:var(--okbg); }
   .badge.warn { color:var(--warn); background:var(--warnbg); }
-  .badge.none { color:var(--muted); background:#eef0f3; }
+  .badge.none { color:var(--muted); background:var(--soft); }
   a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
-  .calm { background:var(--okbg); color:var(--ok); border-radius:8px; padding:12px 16px; margin:0; font-weight:500; }
-  footer { margin-top:44px; padding-top:20px; border-top:1px solid var(--line); color:var(--muted); }
-  footer .tag { color:var(--ink); font-weight:700; font-size:17px; margin-bottom:6px; }
+  .formula { font:600 17px ui-monospace,SFMono-Regular,Consolas,monospace; background:var(--soft); border-radius:8px; padding:12px 14px; margin:0 0 14px; overflow-x:auto; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:820px) { .grid2 { grid-template-columns:1fr; } }
+  ol.wrong { list-style:none; padding:0; margin:0; display:grid; gap:12px; }
+  ol.wrong li { background:var(--card); border:1px solid var(--line); border-left:4px solid var(--warn); border-radius:10px; padding:12px 16px; }
+  ol.wrong .wt { font-weight:650; }
+  ol.wrong .wn { display:inline-block; min-width:22px; height:22px; line-height:22px; text-align:center; border-radius:50%; background:var(--warnbg); color:var(--warn); font-size:12px; margin-right:8px; }
+  ol.wrong p { margin:6px 0 4px; }
+  ol.wrong .src { color:var(--muted); font-size:12.5px; }
+  .calm { background:var(--okbg); color:var(--ok); border-radius:10px; padding:12px 16px; margin:0; font-weight:550; }
+  footer { margin-top:48px; padding-top:20px; border-top:1px solid var(--line); color:var(--muted); }
+  footer .tag { color:var(--ink); font-weight:750; font-size:18px; margin-bottom:6px; }
 </style>
 </head>
 <body>
-<main>
+<header class="hero"><div class="in">
+  <div class="kicker">Morning report · built only from runs/ and the receipts</div>
   <h1>FlakeHunter Night Shift — 23 Dec 2026</h1>
-  <p class="meta">Shift <code>shift-20261223-034217-10f3</code> · ended: deadline reached</p>
+  <p class="tagline">Every PR comes with proof.</p>
+  <div class="heroline">
+    <span class="pill">7 h 00 min 10 s unattended</span>
+    <span class="pill">615,550 test runs</span>
+    <span class="pill">4 flaky · 4 VERIFIED · 0 NEEDS_HUMAN</span>
+    <span class="pill">ended: deadline reached</span>
+  </div>
+</div></header>
+<main>
+  <p class="lede">Shift <code>shift-20261223-034217-10f3</code> · 2026-12-23 03:42:17 UTC → 2026-12-23 10:42:27 UTC · 2026-12-23 09:12:17 IST → 2026-12-23 16:12:27 IST</p>
 
   <div class="stats">
     <div class="stat"><div class="label">Start</div><div class="value">2026-12-23 03:42:17 UTC</div><div class="sub">2026-12-23 09:12:17 IST</div></div>
     <div class="stat"><div class="label">End</div><div class="value">2026-12-23 10:42:27 UTC</div><div class="sub">2026-12-23 16:12:27 IST</div></div>
-    <div class="stat"><div class="label">Duration</div><div class="value">7 h 00 min 10 s</div></div>
-    <div class="stat"><div class="label">Cycles</div><div class="value">948</div></div>
+    <div class="stat"><div class="label">Duration</div><div class="value">7 h 00 min 10 s</div><div class="sub">ended: deadline reached</div></div>
+    <div class="stat"><div class="label">Cycles</div><div class="value">948</div><div class="sub">1000 of 1000 workflow passes</div></div>
     <div class="stat"><div class="label">Test executions</div><div class="value">615,550</div><div class="sub">47,350 suite reruns × 13 tests</div></div>
     <div class="stat"><div class="label">Flaky tests found</div><div class="value">4</div></div>
-    <div class="stat"><div class="label">VERIFIED</div><div class="value">4</div></div>
+    <div class="stat"><div class="label">VERIFIED</div><div class="value">4</div><div class="sub">reruns + suite + Sonar gate</div></div>
     <div class="stat"><div class="label">NEEDS_HUMAN</div><div class="value">0</div></div>
-    <div class="stat"><div class="label">PRs opened</div><div class="value">0 tonight</div><div class="sub">4 fix PRs from the receipts</div></div>
+    <div class="stat"><div class="label">PRs opened</div><div class="value">0 tonight</div><div class="sub">4 fix PRs from the receipts: #4, #5, #6, #7</div></div>
     <div class="stat"><div class="label">LLM cost tonight</div><div class="value">$0.0000 / ₹0.00</div><div class="sub">estimated, Omega list price</div></div>
     <div class="stat"><div class="label">LLM cost of the fixes</div><div class="value">$0.0350 / ₹2.97</div><div class="sub">estimated, Omega list price</div></div>
   </div>
   <p class="sub">INR uses a fixed rate 85 INR/USD from scout.config.json, not a live exchange rate.</p>
 
   <div class="note"><strong>Why tonight shows no new work:</strong> every flaky test already had a VERIFIED fix in an open PR (verified by shift <code>shift-20261222-183410-0681</code>), so each cycle reported it as “fix pending” and did not redo it. Before → after, confidence, Sonar gate and attempts come from those receipts; “Seen tonight” is this shift's own Scout data, measured on the code before the fixes were merged.</div>
+
+  <h2>How FlakeHunter works</h2>
+  <p class="lede">Five agents in one durable Omega workflow. Numbers in the boxes are tonight's.</p>
+  <div class="card"><svg viewBox="0 0 1000 400" role="img" aria-label="FlakeHunter architecture: Scout, Triage, Diagnostician, Fixer, three Gatekeeper checks, PR with Proof Receipt, retry loop and NEEDS_HUMAN path, inside one durable Omega workflow">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" class="ahead"/></marker></defs>
+<rect class="band" x="8" y="8" width="984" height="384" rx="14"/>
+<text class="bandt" x="24" y="32">One durable Omega workflow · checkpoint after every pass · resumes by threadId after a kill</text>
+<path class="edge" d="M150,128 H176" marker-end="url(#ah)"/>
+<path class="edge" d="M290,128 H316" marker-end="url(#ah)"/>
+<path class="edge" d="M466,128 H492" marker-end="url(#ah)"/>
+<path class="edge" d="M612,128 H646" marker-end="url(#ah)"/>
+<path class="edge" d="M836,128 H862" marker-end="url(#ah)"/>
+<path class="edge loop" d="M235,96 C235,58 85,58 85,92" marker-end="url(#ah)"/>
+<text class="el" x="160" y="62" text-anchor="middle">fix pending / nothing to do → next cycle (paced)</text>
+<g class="node"><rect x="20" y="94" width="130" height="70" rx="10"/><text class="nt" x="85" y="118" text-anchor="middle">Scout</text><text class="ns" x="85" y="136" text-anchor="middle">47,350 suite reruns</text><text class="ns" x="85" y="151" text-anchor="middle">tonight</text></g>
+<g class="node"><rect x="178" y="94" width="112" height="70" rx="10"/><text class="nt" x="234" y="118" text-anchor="middle">Triage</text><text class="ns" x="234" y="136" text-anchor="middle">4 flaky</text><text class="ns" x="234" y="151" text-anchor="middle">fix pending: 4</text></g>
+<g class="node"><rect x="318" y="94" width="148" height="70" rx="10"/><text class="nt" x="392" y="118" text-anchor="middle">Diagnostician</text><text class="ns" x="392" y="136" text-anchor="middle">LLM · root cause</text><text class="ns" x="392" y="151" text-anchor="middle">+ cited reruns</text></g>
+<g class="node"><rect x="494" y="94" width="118" height="70" rx="10"/><text class="nt" x="553" y="118" text-anchor="middle">Fixer</text><text class="ns" x="553" y="136" text-anchor="middle">LLM · minimal</text><text class="ns" x="553" y="151" text-anchor="middle">patch on a branch</text></g>
+<g class="node gate"><rect x="648" y="70" width="188" height="118" rx="10"/><text class="nt" x="742" y="94" text-anchor="middle">Gatekeeper</text><text class="ns" x="742" y="112" text-anchor="middle">1 · N reruns, 0 failures</text><text class="ns" x="742" y="127" text-anchor="middle">2 · full suite, no regressions</text><text class="ns" x="742" y="142" text-anchor="middle">3 · SonarQube PR gate</text><text class="ns" x="742" y="157" text-anchor="middle">no LLM, all three must pass</text></g>
+<g class="node ok"><rect x="864" y="94" width="118" height="70" rx="10"/><text class="nt" x="923" y="118" text-anchor="middle">VERIFIED</text><text class="ns" x="923" y="136" text-anchor="middle">PR + Proof Receipt</text><text class="ns" x="923" y="151" text-anchor="middle">#4, #5, #6, #7</text></g>
+<path class="edge retry" d="M668,188 V236 H553 V168" marker-end="url(#ah)"/>
+<text class="el" x="610" y="254" text-anchor="middle">fail → exact output back</text>
+<text class="el" x="610" y="268" text-anchor="middle">to the Fixer (attempt &lt; 3)</text>
+<path class="edge" d="M742,188 V300" marker-end="url(#ah)"/>
+<text class="el" x="748" y="250" text-anchor="start">3rd failure</text>
+<g class="node warn"><rect x="575" y="302" width="180" height="58" rx="10"/><text class="nt" x="665" y="326" text-anchor="middle">NEEDS_HUMAN</text><text class="ns" x="665" y="344" text-anchor="middle">evidence kept</text></g>
+<path class="edge" d="M836,168 C872,200 880,250 880,300" marker-end="url(#ah)"/>
+<text class="el" x="890" y="232" text-anchor="start">Sonar unreachable</text>
+<g class="node warn"><rect x="775" y="302" width="207" height="58" rx="10"/><text class="nt" x="878.5" y="326" text-anchor="middle">SONAR_UNAVAILABLE</text><text class="ns" x="878.5" y="344" text-anchor="middle">never counted as a pass</text></g>
+<path class="edge" d="M520,164 L446,300" marker-end="url(#ah)"/>
+<text class="el" x="474" y="236" text-anchor="end">not confident</text>
+<g class="node warn"><rect x="340" y="302" width="190" height="58" rx="10"/><text class="nt" x="435" y="326" text-anchor="middle">QUARANTINED</text><text class="ns" x="435" y="344" text-anchor="middle">with a reason</text></g>
+<g class="node note"><rect x="20" y="302" width="300" height="58" rx="10"/><text class="nt" x="170" y="326" text-anchor="middle">Every step → runs/&lt;shift-id&gt;.jsonl</text><text class="ns" x="170" y="344" text-anchor="middle">receipts → runs/receipts/&lt;test&gt;.json</text></g>
+</svg></div>
+
+  <h2>The night in one chart</h2>
+  <p class="lede">Suite reruns completed per 30 minutes, from 2026-12-23 03:42:17 UTC to 2026-12-23 10:42:27 UTC: between 3,300 and 3,400 in every window, with no gap. Hover a column for the exact count.</p>
+  <div class="card"><svg viewBox="0 0 960 260" role="img" aria-label="Suite reruns completed per 30 minutes across the shift">
+<line class="grid" x1="56" x2="944" y1="214" y2="214"/><text class="tick" x="48" y="218" text-anchor="end">0</text><line class="grid" x1="56" x2="944" y1="116" y2="116"/><text class="tick" x="48" y="120" text-anchor="end">2,000</text><line class="grid" x1="56" x2="944" y1="18" y2="18"/><text class="tick" x="48" y="22" text-anchor="end">4,000</text><g class="hit" tabindex="0" aria-label="03:42–04:12 UTC (09:12 IST): 3,300 suite reruns"><title>03:42–04:12 UTC (09:12 IST): 3,300 suite reruns</title><rect x="56" y="18" width="63.42857142857143" height="196" fill="transparent"/><path class="mark" d="M75.71428571428572,214V56.30000000000001Q75.71428571428572,52.30000000000001 79.71428571428572,52.30000000000001H95.71428571428572Q99.71428571428572,52.30000000000001 99.71428571428572,56.30000000000001V214Z"/></g><text class="tick" x="87.71428571428572" y="232" text-anchor="middle">03:42</text><g class="hit" tabindex="0" aria-label="04:12–04:42 UTC (09:42 IST): 3,400 suite reruns"><title>04:12–04:42 UTC (09:42 IST): 3,400 suite reruns</title><rect x="119.42857142857143" y="18" width="63.42857142857143" height="196" fill="transparent"/><path class="mark" d="M139.14285714285714,214V51.400000000000006Q139.14285714285714,47.400000000000006 143.14285714285714,47.400000000000006H159.14285714285714Q163.14285714285714,47.400000000000006 163.14285714285714,51.400000000000006V214Z"/></g><g class="hit" tabindex="0" aria-label="04:42–05:12 UTC (10:12 IST): 3,400 suite reruns"><title>04:42–05:12 UTC (10:12 IST): 3,400 suite reruns</title><rect x="182.85714285714286" y="18" width="63.42857142857143" height="196" fill="transparent"/><path class="mark" d="M202.57142857142858,214V51.400000000000006Q202.57142857142858,47.400000000000006 206.57142857142858,47.400000000000006H222.57142857142858Q226.57142857142858,47.400000000000006 226.57142857142858,51.400000000000006V214Z"/></g><text class="tick" x="214.57142857142858" y="232" text-anchor="middle">04:42</text><g class="hit" tabindex="0" aria-label="05:12–05:42 UTC (10:42 IST): 3,400 suite reruns"><title>05:12–05:42 UTC (10:42 IST): 3,400 suite reruns</title><rect x="246.28571428571428" y="18" width="63.42857142857143" height="196" fill="transparent"/><path class="mark" d="M266,214V51.400000000000006Q266,47.400000000000006 270,47.400000000000006H286Q290,47.400000000000006 290,51.400000000000006V214Z"/></g><g class="hit" tabindex="0" aria-label="05:42–06:12 UTC (11:12 IST): 3,397 suite reruns"><title>05:42–06:12 UTC (11:12 IST): 3,397 suite reruns</title><rect x="309.7142857142857" y="18" width="63.42857142857143" height="196" fill="transparent"/><path class="mark" d="M329.42857142857144,214V51.547Q329.42857142857144,47.547 333.42857142857144,47.547H349.42857142857144Q353.42857142857144,47.547 353.42857142857144,51.547V214Z"/></g><text class="tick" x="341.42857142857144" y="232" text-anchor="middle">05:42</text><g class="hit" tabindex="0" aria-label="06:12–06:42 UTC (11:42 IST): 3,374 suite reruns"><title>06:12–06:42 UTC (11:42 IST): 3,374 suite reruns</title><rect x="373.14285714285717" y="18" width="63.42857142857143" height="196" fill="transparent"/><path class="mark" d="M392.8571428571429,214V52.67400000000001Q392.8571428571429,48.67400000000001 396.8571428571429,48.67400000000001H412.8571428571429Q416.8571428571429,48.67400000000001 416.8571428571429,52.67400000000001V214Z"/></g><g class="hit" tabindex="0" aria-label="06:42–07:12 UTC (12:12 IST): 3,340 suite reruns"><title>06:42–07:12 UTC (12:12 IST): 3,340 suite reruns</title><rect x="436.57142857142856" y="18" width="63.42857142857143" height="196" fill="transparent"/><path class="mark" d="M456.2857142857143,214V54.34Q456.2857142857143,50.34 460.2857142857143,50.34H476.2857142857143Q480.2857142857143,50.34 480.2857142857143,54.34V214Z"/></g><text class="tick" x="468.2857142857143" y="232" text-anchor="middle">06:42</text><g class="hit" tabindex="0" aria-label="07:12–07:42 UTC (12:42 IST): 3,389 suite reruns"><title>07:12–07:42 UTC (12:42 IST): 3,389 suite reruns</title><rect x="500" y="18" width="63.42857142857143" height="196" fill="transparent"/><path class="mark" d="M519.7142857142857,214V51.93900000000002Q519.7142857142857,47.93900000000002 523.7142857142857,47.93900000000002H539.7142857142857Q543.7142857142857,47.93900000000002 543.7142857142857,51.93900000000002V214Z"/></g><g class="hit" tabindex="0" aria-label="07:42–08:12 UTC (13:12 IST): 3,400 suite reruns"><title>07:42–08:12 UTC (13:12 IST): 3,400 suite reruns</title><rect x="563.4285714285714" y="18" width="63.42857142857143" height="196" fill="transparent"/><path class="mark" d="M583.1428571428571,214V51.400000000000006Q583.1428571428571,47.400000000000006 587.1428571428571,47.400000000000006H603.1428571428571Q607.1428571428571,47.400000000000006 607.1428571428571,51.400000000000006V214Z"/></g><text class="tick" x="595.1428571428571" y="232" text-anchor="middle">07:42</text><g class="hit" tabindex="0" aria-label="08:12–08:42 UTC (13:42 IST): 3,400 suite reruns"><title>08:12–08:42 UTC (13:42 IST): 3,400 suite reruns</title><rect x="626.8571428571429" y="18" width="63.42857142857143" height="196" fill="transparent"/><path class="mark" d="M646.5714285714286,214V51.400000000000006Q646.5714285714286,47.400000000000006 650.5714285714286,47.400000000000006H666.5714285714286Q670.5714285714286,47.400000000000006 670.5714285714286,51.400000000000006V214Z"/></g><g class="hit" tabindex="0" aria-label="08:42–09:12 UTC (14:12 IST): 3,400 suite reruns"><title>08:42–09:12 UTC (14:12 IST): 3,400 suite reruns</title><rect x="690.2857142857143" y="18" width="63.42857142857143" height="196" fill="transparent"/><path class="mark" d="M710,214V51.400000000000006Q710,47.400000000000006 714,47.400000000000006H730Q734,47.400000000000006 734,51.400000000000006V214Z"/></g><text class="tick" x="722" y="232" text-anchor="middle">08:42</text><g class="hit" tabindex="0" aria-label="09:12–09:42 UTC (14:42 IST): 3,387 suite reruns"><title>09:12–09:42 UTC (14:42 IST): 3,387 suite reruns</title><rect x="753.7142857142858" y="18" width="63.42857142857143" height="196" fill="transparent"/><path class="mark" d="M773.4285714285714,214V52.037000000000006Q773.4285714285714,48.037000000000006 777.4285714285714,48.037000000000006H793.4285714285714Q797.4285714285714,48.037000000000006 797.4285714285714,52.037000000000006V214Z"/></g><g class="hit" tabindex="0" aria-label="09:42–10:12 UTC (15:12 IST): 3,370 suite reruns"><title>09:42–10:12 UTC (15:12 IST): 3,370 suite reruns</title><rect x="817.1428571428571" y="18" width="63.42857142857143" height="196" fill="transparent"/><path class="mark" d="M836.8571428571428,214V52.870000000000005Q836.8571428571428,48.870000000000005 840.8571428571428,48.870000000000005H856.8571428571428Q860.8571428571428,48.870000000000005 860.8571428571428,52.870000000000005V214Z"/></g><text class="tick" x="848.8571428571428" y="232" text-anchor="middle">09:42</text><g class="hit" tabindex="0" aria-label="10:12–10:42 UTC (15:42 IST): 3,393 suite reruns"><title>10:12–10:42 UTC (15:42 IST): 3,393 suite reruns</title><rect x="880.5714285714286" y="18" width="63.42857142857143" height="196" fill="transparent"/><path class="mark" d="M900.2857142857142,214V51.74300000000002Q900.2857142857142,47.74300000000002 904.2857142857142,47.74300000000002H920.2857142857142Q924.2857142857142,47.74300000000002 924.2857142857142,51.74300000000002V214Z"/></g>
+<line class="axis" x1="56" x2="944" y1="214" y2="214"/>
+<text class="tick" x="500" y="254" text-anchor="middle">start of each 30-minute window, UTC</text>
+</svg>
+    <details><summary>Show as a table</summary><table><thead><tr><th>From (UTC)</th><th>From (IST)</th><th>Suite reruns</th></tr></thead><tbody><tr><td>03:42</td><td>09:12</td><td class="num">3,300</td></tr><tr><td>04:12</td><td>09:42</td><td class="num">3,400</td></tr><tr><td>04:42</td><td>10:12</td><td class="num">3,400</td></tr><tr><td>05:12</td><td>10:42</td><td class="num">3,400</td></tr><tr><td>05:42</td><td>11:12</td><td class="num">3,397</td></tr><tr><td>06:12</td><td>11:42</td><td class="num">3,374</td></tr><tr><td>06:42</td><td>12:12</td><td class="num">3,340</td></tr><tr><td>07:12</td><td>12:42</td><td class="num">3,389</td></tr><tr><td>07:42</td><td>13:12</td><td class="num">3,400</td></tr><tr><td>08:12</td><td>13:42</td><td class="num">3,400</td></tr><tr><td>08:42</td><td>14:12</td><td class="num">3,400</td></tr><tr><td>09:12</td><td>14:42</td><td class="num">3,387</td></tr><tr><td>09:42</td><td>15:12</td><td class="num">3,370</td></tr><tr><td>10:12</td><td>15:42</td><td class="num">3,393</td></tr></tbody></table></details>
+  </div>
+
+  <h2>What the fixes removed</h2>
+  <p class="lede">How often each flaky test failed tonight on the code without its fix, and what the Gatekeeper measured with the fix.</p>
+  <div class="card"><svg viewBox="0 0 960 200" role="img" aria-label="Failure rate of each flaky test tonight, without the fix"><line class="grid" x1="300" x2="300" y1="10" y2="174"/><text class="tick" x="300" y="190" text-anchor="middle">0%</text><line class="grid" x1="436.6666666666667" x2="436.6666666666667" y1="10" y2="174"/><text class="tick" x="436.6666666666667" y="190" text-anchor="middle">20%</text><line class="grid" x1="573.3333333333334" x2="573.3333333333334" y1="10" y2="174"/><text class="tick" x="573.3333333333334" y="190" text-anchor="middle">40%</text><line class="grid" x1="710" x2="710" y1="10" y2="174"/><text class="tick" x="710" y="190" text-anchor="middle">60%</text><line class="axis" x1="300" x2="300" y1="10" y2="174"/><g class="hit" tabindex="0" aria-label="report › report lists the users table: failed 23,687/47,350 (50.0%) tonight (code without the fix). After the fix: 0/20 in verification."><title>report › report lists the users table: failed 23,687/47,350 (50.0%) tonight (code without the fix). After the fix: 0/20 in verification.</title>
+<rect x="0" y="10" width="960" height="40" fill="transparent"/>
+<text class="blabel" x="288" y="35" text-anchor="end">report › report lists the users table</text>
+<path class="mark" d="M300,20H637.839845124956Q641.839845124956,20 641.839845124956,24V36Q641.839845124956,40 637.839845124956,40H300Z"/>
+<text class="bvalue" x="649.839845124956" y="35">50.0%</text>
+<text class="after" x="956" y="35" text-anchor="end">after fix: 0/20 failed</text></g><g class="hit" tabindex="0" aria-label="pricing › book costs its catalog price: failed 23,686/47,350 (50.0%) tonight (code without the fix). After the fix: 0/20 in verification."><title>pricing › book costs its catalog price: failed 23,686/47,350 (50.0%) tonight (code without the fix). After the fix: 0/20 in verification.</title>
+<rect x="0" y="50" width="960" height="40" fill="transparent"/>
+<text class="blabel" x="288" y="75" text-anchor="end">pricing › book costs its catalog price</text>
+<path class="mark" d="M300,60H637.8254135867653Q641.8254135867653,60 641.8254135867653,64V76Q641.8254135867653,80 637.8254135867653,80H300Z"/>
+<text class="bvalue" x="649.8254135867653" y="75">50.0%</text>
+<text class="after" x="956" y="75" text-anchor="end">after fix: 0/20 failed</text></g><g class="hit" tabindex="0" aria-label="codes › generated code has exactly 3 digits: failed 4,811/47,350 (10.2%) tonight (code without the fix). After the fix: 0/29 in verification."><title>codes › generated code has exactly 3 digits: failed 4,811/47,350 (10.2%) tonight (code without the fix). After the fix: 0/29 in verification.</title>
+<rect x="0" y="90" width="960" height="40" fill="transparent"/>
+<text class="blabel" x="288" y="115" text-anchor="end">codes › generated code has exactly 3 digits</text>
+<path class="mark" d="M300,100H365.43013023583245Q369.43013023583245,100 369.43013023583245,104V116Q369.43013023583245,120 365.43013023583245,120H300Z"/>
+<text class="bvalue" x="377.43013023583245" y="115">10.2%</text>
+<text class="after" x="956" y="115" text-anchor="end">after fix: 0/29 failed</text></g><g class="hit" tabindex="0" aria-label="quote › quote arrives within 22 ms: failed 3,607/47,350 (7.6%) tonight (code without the fix). After the fix: 0/29 in verification."><title>quote › quote arrives within 22 ms: failed 3,607/47,350 (7.6%) tonight (code without the fix). After the fix: 0/29 in verification.</title>
+<rect x="0" y="130" width="960" height="40" fill="transparent"/>
+<text class="blabel" x="288" y="155" text-anchor="end">quote › quote arrives within 22 ms</text>
+<path class="mark" d="M300,140H348.0545582541359Q352.0545582541359,140 352.0545582541359,144V156Q352.0545582541359,160 348.0545582541359,160H300Z"/>
+<text class="bvalue" x="360.0545582541359" y="155">7.6%</text>
+<text class="after" x="956" y="155" text-anchor="end">after fix: 0/29 failed</text></g></svg></div>
 
   <h2>Flaky tests</h2>
   <div class="tablewrap">
@@ -70,10 +196,10 @@
   <td class="evidence">The test failed 5 out of 50 reruns with a 'timed out after 22 ms' error. cited reruns 5, 12, 25, 30, 33</td>
   <td class="num">5/50 → 0/29</td>
   <td class="num">3,607/47,350 (7.6%)</td>
-  <td>95% target · 95.3% achieved</td>
-  <td><a href="https://sonarcloud.io/summary/new_code?id=themaheshrm_flakehunter&amp;pullRequest=7"><span class="badge ok">OK</span></a></td>
+  <td>95.3% (target 95%)</td>
+  <td><a href="https://sonarcloud.io/summary/new_code?id=themaheshrm_flakehunter&amp;pullRequest=7"><span class="badge ok">✓ OK</span></a></td>
   <td class="num">1</td>
-  <td><span class="badge ok">VERIFIED</span></td>
+  <td><span class="badge ok">✓ VERIFIED</span></td>
   <td><a href="https://github.com/themaheshrm/flakehunter-/pull/7">#7</a></td>
 </tr>
 <tr>
@@ -82,10 +208,10 @@
   <td class="evidence">The test failed in reruns 4, 8, 31, 35, and 43 because the generated code was missing leading zeros and had fewer than 3 digits. (5 out of 50 runs failed (10.0% failure rate)) cited reruns 4, 8, 31, 35, 43</td>
   <td class="num">5/50 → 0/29</td>
   <td class="num">4,811/47,350 (10.2%)</td>
-  <td>95% target · 95.3% achieved</td>
-  <td><a href="https://sonarcloud.io/summary/new_code?id=themaheshrm_flakehunter&amp;pullRequest=6"><span class="badge ok">OK</span></a></td>
+  <td>95.3% (target 95%)</td>
+  <td><a href="https://sonarcloud.io/summary/new_code?id=themaheshrm_flakehunter&amp;pullRequest=6"><span class="badge ok">✓ OK</span></a></td>
   <td class="num">1</td>
-  <td><span class="badge ok">VERIFIED</span></td>
+  <td><span class="badge ok">✓ VERIFIED</span></td>
   <td><a href="https://github.com/themaheshrm/flakehunter-/pull/6">#6</a></td>
 </tr>
 <tr>
@@ -94,10 +220,10 @@
   <td class="evidence">The test fails with database not migrated when test/migrate.test.js runs after it. (test/migrate.test.js before: 26 runs, 0 failures; after: 24 runs, 24 failures) cited reruns 4, 5, 6, 10, 11</td>
   <td class="num">24/50 → 0/20</td>
   <td class="num">23,687/47,350 (50.0%)</td>
-  <td>95% target · 100.0% achieved</td>
-  <td><a href="https://sonarcloud.io/summary/new_code?id=themaheshrm_flakehunter&amp;pullRequest=5"><span class="badge ok">OK</span></a></td>
+  <td>100.0% (target 95%)</td>
+  <td><a href="https://sonarcloud.io/summary/new_code?id=themaheshrm_flakehunter&amp;pullRequest=5"><span class="badge ok">✓ OK</span></a></td>
   <td class="num">1</td>
-  <td><span class="badge ok">VERIFIED</span></td>
+  <td><span class="badge ok">✓ VERIFIED</span></td>
   <td><a href="https://github.com/themaheshrm/flakehunter-/pull/5">#5</a></td>
 </tr>
 <tr>
@@ -106,21 +232,31 @@
   <td class="evidence">When test/coupon.test.js runs before test/pricing.test.js, the test fails 100% of the time (26 runs, 26 failures). (before: 26 runs, 26 failures; after: 24 runs, 0 failures) cited reruns 2, 4, 6, 7, 8</td>
   <td class="num">26/50 → 0/20</td>
   <td class="num">23,686/47,350 (50.0%)</td>
-  <td>95% target · 100.0% achieved</td>
-  <td><a href="https://sonarcloud.io/summary/new_code?id=themaheshrm_flakehunter&amp;pullRequest=4"><span class="badge ok">OK</span></a></td>
+  <td>100.0% (target 95%)</td>
+  <td><a href="https://sonarcloud.io/summary/new_code?id=themaheshrm_flakehunter&amp;pullRequest=4"><span class="badge ok">✓ OK</span></a></td>
   <td class="num">3</td>
-  <td><span class="badge ok">VERIFIED</span></td>
+  <td><span class="badge ok">✓ VERIFIED</span></td>
   <td><a href="https://github.com/themaheshrm/flakehunter-/pull/4">#4</a></td>
 </tr>
     </tbody>
   </table>
   </div>
 
-  <h2>Needs a human</h2>
-  <p class="calm">Nothing needs a human tonight.</p>
+  <h2>Verification math</h2>
+  <p class="lede">A fix that changed nothing would still pass N reruns in a row with probability (1 − p)<sup>N</sup>. FlakeHunter picks the smallest N that makes this at most 5%.</p>
+  <div class="card">
+    <div class="formula">N = ceil( ln(0.05) / ln(1 − p) ),  clamped to 20 ≤ N ≤ 200</div>
+    <div class="tablewrap" style="border:none"><table style="min-width:0"><thead><tr><th>Test</th><th>p (before)</th><th>N</th><th>After</th><th>Chance a do-nothing fix passes</th></tr></thead><tbody><tr><td class="test">quote › quote arrives within 22 ms</td><td class="num">0.10</td><td class="num">29</td><td class="num">0/29</td><td class="num">4.7%</td></tr><tr><td class="test">codes › generated code has exactly 3 digits</td><td class="num">0.10</td><td class="num">29</td><td class="num">0/29</td><td class="num">4.7%</td></tr><tr><td class="test">report › report lists the users table</td><td class="num">0.48</td><td class="num">20</td><td class="num">0/20</td><td class="num">0.00020%</td></tr><tr><td class="test">pricing › book costs its catalog price</td><td class="num">0.52</td><td class="num">20</td><td class="num">0/20</td><td class="num">≈ 0% (below the receipt's 6-decimal rounding)</td></tr></tbody></table></div>
+  </div>
 
-  <h2>Resume events</h2>
-  <p>0. The shift ran in one process: no rerun is recorded twice and the longest gap between log lines is 41 s. (Resumes are printed to the console as &quot;RESUMED from checkpoint&quot;, not written to the log; the log shows no sign of one.)</p>
+  <h2>What went wrong</h2>
+  <p class="lede">The parts that did not go to plan, each with where it is recorded.</p>
+  <ol class="wrong"><li><div class="wt"><span class="wn">1</span>A 7 h shift stopped after 2 h 41 min 08 s</div><p>Shift shift-20261222-183410-0681 ran out of workflow passes (tick limit (1000) reached before the deadline) once no work was left, because each idle cycle took only seconds. Fixed by pacing every pass to at least hours × 3600 / 950 s; tonight's shift ran to its deadline.</p><div class="src">Source: shift-20261222-183410-0681-shift-summary.json</div></li><li><div class="wt"><span class="wn">2</span>pricing › book costs its catalog price: the first 2 fixes were rejected</div><p>Attempt 1: Verification reruns: 1 failed and 0 missing out of 4 run (planned 20). Attempt 2: Verification reruns: 1 failed and 0 missing out of 1 run (planned 20). The Gatekeeper sent the exact failing output back to the Fixer; attempt 3 was VERIFIED.</p><div class="src">Source: receipts/pricing-book-costs-its-catalog-price.json</div></li><li><div class="wt"><span class="wn">3</span>Tonight used 1000 of 1000 passes</div><p>The shift reached its deadline, but with no passes to spare: pacing for 950 passes left too little margin. Next: pace for 900.</p><div class="src">Source: shift-20261223-034217-10f3-shift-summary.json</div></li><li><div class="wt"><span class="wn">4</span>615,550 test runs found nothing new</div><p>Every flaky test already had a fix pending in a PR, but Scout kept rerunning the suite on the checkout that did not have those fixes yet, so 7 hours of reruns only re-confirmed the same 4 flaky tests. Next: stop scouting while every flaky test has a fix pending.</p><div class="src">Source: shift-20261223-034217-10f3.jsonl.gz</div></li><li><div class="wt"><span class="wn">5</span>Resumes are not written to the log</div><p>A resume is printed to the console (&quot;RESUMED from checkpoint&quot;) only, so the count below is inferred from gaps and repeated reruns in the log. Next: write a &quot;resumed&quot; event.</p><div class="src">Source: agents/src/night-shift-main.ts</div></li><li><div class="wt"><span class="wn">6</span>Before the first good run: five bugs found by real runs</div><p>Fixer replies were cut off at 1,024 tokens (Omega spend-budget default); a cut-off reply counted as a hard error instead of a retry; a leftover git worktree blocked the fix branch; Windows kept a worktree folder locked (EBUSY); an undefined field in the shift state stopped the workflow (&quot;Workflow reducer type mismatch&quot;). All five were fixed before this shift.</p><div class="src">Source: git commit ca560b9</div></li></ol>
+
+  <div class="grid2">
+    <div><h2>Needs a human</h2><p class="calm">✓ Nothing needs a human tonight.</p></div>
+    <div><h2>Resume events</h2><p>0. The shift ran in one process: no rerun is recorded twice and the longest gap between log lines is 41 s. (Resumes are printed to the console as &quot;RESUMED from checkpoint&quot;, not written to the log; the log shows no sign of one.)</p></div>
+  </div>
 
   <footer>
     <div class="tag">Every PR comes with proof.</div>
