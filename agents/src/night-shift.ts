@@ -8,6 +8,10 @@
 // Ticks are time-bounded (at least `tickMs` of work, or one LLM call, or one git push) because each Omega
 // checkpoint stores the whole run record and gets slower as the run grows; a loop edge also allows at most 1000
 // passes. A kill loses at most the tick in progress, whose work is then redone.
+//
+// Pacing: every pass takes at least hours*3600/950 s (pacing.ts). A pass that finishes early leaves `nextPassAt`
+// in the checkpointed state and the next pass idles until then, so 1000 passes always cover the full shift, even
+// when there is no work left; a kill during an idle wait resumes and waits only the rest.
 import os from "node:os";
 import path from "node:path";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -20,6 +24,7 @@ import { guardPatch, normalizeRelPath, type FixProposal } from "./fixer-guard.ts
 import { backoffMs, decide, findRegressions, requiredReruns, suitePassed, type SonarEvidence, type SuiteEvidence, type VerifyEvidence } from "./gatekeeper.ts";
 import { closePr, commentPr, commitAll, createDraftPr, findOpenPr, forcePush, freshWorktree, markReady, removeWorktree, slugForTest } from "./git.ts";
 import { Llm, type LlmSpend } from "./llm.ts";
+import { idleWaitMs, minPassMs, nextPassAt, verifiedPr, type ReceiptFixInfo } from "./pacing.ts";
 import { writeReceipt, type AttemptRecord, type FinalStatus } from "./receipt.ts";
 import { appendEvent, appendRerun, readLog } from "./runlog.ts";
 import { rerunSeed, seededShuffle } from "./shuffle.ts";
@@ -108,6 +113,10 @@ export interface ShiftState {
   startedAt: string;
   deadline: string;
   tickMs: number;
+  /** Shortest pass (pacing.ts); absent in states from before pacing, then derived from startedAt/deadline. */
+  minPassMs?: number;
+  /** The next pass idles until this time (set when a pass starts). */
+  nextPassAt?: string;
   ticks: number;
   cycle: number;
   phase: Phase;
@@ -140,6 +149,7 @@ export function initialShiftState(input: { shiftId: string; startedAt: string; h
     deadline,
     // At most ~900 ticks over the shift, never shorter than 30 s of work per tick.
     tickMs: Math.max(30_000, Math.ceil((input.hours * 3_600_000) / 900)),
+    minPassMs: minPassMs(input.hours),
     ticks: 0,
     cycle: 1,
     phase: "scout",
@@ -266,12 +276,40 @@ class Ticker {
     await writeFile(path.join(paths.runsDir, `${this.s.scout.runId}-summary.json`), JSON.stringify(summary, null, 2) + "\n", "utf8");
     this.s.baseline = Object.fromEntries(summary.tests.map((t) => [t.testId, t.failureRate]));
     const flaky = summary.tests.filter((t) => t.classification === "flaky");
-    const todo = flaky.filter((t) => !this.s.handled[t.testId] && (!config.only || t.testId.includes(config.only)));
+    const pending: { testId: string; pr: number; url: string }[] = [];
+    for (const t of flaky) {
+      const pr = await this.pendingPr(t.testId);
+      if (pr) pending.push({ testId: t.testId, ...pr });
+    }
+    const pendingIds = new Set(pending.map((p) => p.testId));
+    const todo = flaky.filter((t) => !this.s.handled[t.testId] && !pendingIds.has(t.testId) && (!config.only || t.testId.includes(config.only)));
     this.s.queue = this.s.budgetExhausted ? [] : todo.map((t) => t.testId);
-    await this.event("triage", { scoutRunId: this.s.scout.runId, flaky: flaky.map((t) => ({ testId: t.testId, failures: t.failures, runs: t.runs })), queue: this.s.queue, budgetExhausted: this.s.budgetExhausted });
+    await this.event("triage", { scoutRunId: this.s.scout.runId, flaky: flaky.map((t) => ({ testId: t.testId, failures: t.failures, runs: t.runs })), pending, queue: this.s.queue, budgetExhausted: this.s.budgetExhausted });
     this.log(`cycle ${this.s.cycle} triage: ${flaky.length} flaky, ${this.s.queue.length} to work on${this.s.budgetExhausted ? " (LLM budget used up: scouting only)" : ""}`);
+    for (const p of pending) this.log(`  ${p.testId}: fix pending in PR #${p.pr}`);
     this.checkpointNow = true;
     await this.nextTest();
+  }
+
+  /**
+   * The open PR holding a VERIFIED fix for this test, from its Proof Receipt, confirmed open with GitHub. If GitHub
+   * cannot be asked, the receipt's PR is still treated as pending (never redo a verified fix on a guess).
+   */
+  private async pendingPr(testId: string): Promise<{ pr: number; url: string } | undefined> {
+    let receipt: ReceiptFixInfo | undefined;
+    try {
+      receipt = JSON.parse(await readFile(path.join(this.deps.paths.receiptsDir, `${slugForTest(testId)}.json`), "utf8")) as ReceiptFixInfo;
+    } catch {
+      return undefined;
+    }
+    const v = verifiedPr(receipt);
+    if (!v) return undefined;
+    try {
+      const open = await findOpenPr(this.deps.paths.repoRoot, v.branch);
+      return open && open.number === v.number ? { pr: v.number, url: v.url } : undefined;
+    } catch {
+      return { pr: v.number, url: v.url };
+    }
   }
 
   private async nextTest() {
@@ -579,6 +617,8 @@ class Ticker {
       w.attempts.push({ attempt: w.attempt, startedAt: w.current.startedAt, finishedAt: nowIso(), proposal: w.current.proposal, commit: w.current.commit, diff: w.current.diff, verify: w.current.verify, suite: w.current.suite, sonar: w.current.sonar, outcome: status, feedback: null });
       await removeWorktree(this.deps.paths.repoRoot, w.current.worktree).catch(() => undefined);
     }
+    // The fix step creates this worktree before its LLM call, so a test can end (LLM failure, budget) with it still there.
+    await removeWorktree(this.deps.paths.repoRoot, path.join(this.deps.paths.worktreesDir, this.s.shiftId, w.slug)).catch(() => undefined);
     const receipt = await writeReceipt(this.deps.paths.receiptsDir, {
       shiftId: this.s.shiftId,
       testId: w.testId,
@@ -613,6 +653,21 @@ class Ticker {
   }
 }
 
+function passMinMs(state: ShiftState): number {
+  return state.minPassMs ?? minPassMs((Date.parse(state.deadline) - Date.parse(state.startedAt)) / 3_600_000);
+}
+
+/** Idles (logging "idle until <time>" once) until the state's nextPassAt, never past the deadline. */
+export async function idleUntilNextPass(state: ShiftState, deps: ShiftDeps): Promise<void> {
+  if (state.phase === "done") return;
+  const wait = idleWaitMs(Date.now(), state.nextPassAt ? Date.parse(state.nextPassAt) : undefined, Date.parse(state.deadline));
+  if (wait <= 0) return;
+  const until = new Date(Date.now() + wait).toISOString();
+  deps.log(`idle until ${until.slice(11, 19)} (pass ${state.ticks + 1}, paced to ${Math.round(passMinMs(state) / 1000)} s per pass)`);
+  await appendEvent(deps.paths.logPath, { shiftId: state.shiftId, cycle: state.cycle, phase: state.phase, kind: "idle", data: { until, waitMs: wait } });
+  await sleep(wait);
+}
+
 export async function runTick(state: ShiftState, deps: ShiftDeps): Promise<ShiftState> {
   return new Ticker(state, deps).run();
 }
@@ -628,7 +683,12 @@ export function createNightShiftWorkflow(initial: ShiftState, deps: ShiftDeps) {
     mutating: true,
     annotations: { idempotent: true },
     execute: async (args: JsonObject) => {
-      const next = await runTick(args.shift as unknown as ShiftState, deps);
+      await idleUntilNextPass(args.shift as unknown as ShiftState, deps);
+      const passStart = Date.now();
+      // JSON round trip: Omega state channels hold JSON only, and a field set to undefined is not JSON
+      // (Omega refuses it with "Workflow reducer type mismatch").
+      const next = JSON.parse(JSON.stringify(await runTick(args.shift as unknown as ShiftState, deps))) as ShiftState;
+      next.nextPassAt = new Date(nextPassAt(passStart, passMinMs(next), Date.parse(next.deadline))).toISOString();
       const outOfTicks = next.ticks >= MAX_TICKS - 1;
       if (outOfTicks && next.phase !== "done") {
         next.phase = "done";

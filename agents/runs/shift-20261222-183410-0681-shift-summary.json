@@ -1,0 +1,38 @@
+{
+  "shiftId": "shift-20261222-183410-0681",
+  "startedAt": "2026-12-22T18:34:10.922Z",
+  "deadline": "2026-12-23T01:34:10.922Z",
+  "finishedAt": "2026-12-22T21:15:18.614Z",
+  "doneReason": "tick limit (1000) reached before the deadline",
+  "cycles": 949,
+  "ticks": 1000,
+  "spend": {
+    "usd": 0.0349755,
+    "inputTokens": 24735,
+    "outputTokens": 11022,
+    "totalTokens": 35757,
+    "calls": 11
+  },
+  "handled": {
+    "test/pricing.test.js > book costs its catalog price": {
+      "status": "VERIFIED",
+      "receipt": "C:\\Users\\mahes\\OneDrive\\Desktop\\flakehunter\\agents\\runs\\receipts\\pricing-book-costs-its-catalog-price.json",
+      "at": "2026-12-22T18:38:01.346Z"
+    },
+    "test/report.test.js > report lists the users table": {
+      "status": "VERIFIED",
+      "receipt": "C:\\Users\\mahes\\OneDrive\\Desktop\\flakehunter\\agents\\runs\\receipts\\report-report-lists-the-users-table.json",
+      "at": "2026-12-22T18:42:04.557Z"
+    },
+    "test/codes.test.js > generated code has exactly 3 digits": {
+      "status": "VERIFIED",
+      "receipt": "C:\\Users\\mahes\\OneDrive\\Desktop\\flakehunter\\agents\\runs\\receipts\\codes-generated-code-has-exactly-3-digits.json",
+      "at": "2026-12-22T18:46:24.107Z"
+    },
+    "test/quote.test.js > quote arrives within 22 ms": {
+      "status": "VERIFIED",
+      "receipt": "C:\\Users\\mahes\\OneDrive\\Desktop\\flakehunter\\agents\\runs\\receipts\\quote-quote-arrives-within-22-ms.json",
+      "at": "2026-12-22T18:50:26.756Z"
+    }
+  }
+}

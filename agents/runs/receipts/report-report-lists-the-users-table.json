@@ -1,0 +1,193 @@
+{
+  "schema": "flakehunter.proof-receipt/v1",
+  "shiftId": "shift-20261222-183410-0681",
+  "testId": "test/report.test.js > report lists the users table",
+  "status": "VERIFIED",
+  "reason": "reruns, full suite and SonarQube Cloud quality gate all passed",
+  "generatedAt": "2026-12-22T18:42:04.556Z",
+  "rootCause": {
+    "category": "test_order",
+    "confidence": 1,
+    "summary": "The test `test/report.test.js > report lists the users table` fails with `database not migrated` whenever `test/migrate.test.js` runs after it. When `test/migrate.test.js` runs before `test/report.test.js`, the test passes successfully.",
+    "evidence": [
+      {
+        "claim": "The test fails with database not migrated when test/migrate.test.js runs after it.",
+        "reruns": [
+          4,
+          5,
+          6,
+          10,
+          11
+        ],
+        "statistic": "test/migrate.test.js before: 26 runs, 0 failures; after: 24 runs, 24 failures"
+      }
+    ],
+    "suspectedCode": [
+      {
+        "path": "test/report.test.js",
+        "reason": "Test depends on the database being migrated by another test file without performing migration itself."
+      }
+    ]
+  },
+  "before": {
+    "failures": 24,
+    "runs": 50,
+    "rate": 0.48,
+    "scoutRunId": "shift-20261222-183410-0681-c1-scout",
+    "display": "24/50"
+  },
+  "after": {
+    "failures": 0,
+    "missing": 0,
+    "runs": 20,
+    "requiredReruns": 20,
+    "display": "0/20",
+    "confidenceTarget": 0.95,
+    "achievedConfidence": 1,
+    "passByLuckProbability": 0.000002
+  },
+  "suite": {
+    "result": "PASS",
+    "tests": 13,
+    "regressions": [],
+    "knownFlakyFailures": [
+      "test/pricing.test.js > book costs its catalog price"
+    ],
+    "missingTests": []
+  },
+  "sonar": {
+    "status": "OK",
+    "via": "pull_request",
+    "link": "https://sonarcloud.io/summary/new_code?id=themaheshrm_flakehunter&pullRequest=5",
+    "reason": null,
+    "conditions": [
+      {
+        "metric": "new_reliability_rating",
+        "status": "OK",
+        "actual": "1",
+        "threshold": "1"
+      },
+      {
+        "metric": "new_security_rating",
+        "status": "OK",
+        "actual": "1",
+        "threshold": "1"
+      },
+      {
+        "metric": "new_maintainability_rating",
+        "status": "OK",
+        "actual": "1",
+        "threshold": "1"
+      },
+      {
+        "metric": "new_duplicated_lines_density",
+        "status": "OK",
+        "actual": "0.0",
+        "threshold": "3"
+      },
+      {
+        "metric": "new_security_hotspots_reviewed",
+        "status": "OK",
+        "actual": "100.0",
+        "threshold": "100"
+      }
+    ],
+    "issues": []
+  },
+  "fix": {
+    "branch": "flakehunter/report-report-lists-the-users-table",
+    "commit": "6f8ad32a616eae06bc00ad4789b67727784f8f0a",
+    "pullRequest": {
+      "number": 5,
+      "url": "https://github.com/themaheshrm/flakehunter-/pull/5"
+    },
+    "diff": "diff --git a/target-repo/test/report.test.js b/target-repo/test/report.test.js\nindex 7f0bfe2..6f5036b 100644\n--- a/target-repo/test/report.test.js\n+++ b/target-repo/test/report.test.js\n@@ -1,8 +1,8 @@\n import { test } from \"node:test\";\n import assert from \"node:assert/strict\";\n-import { listTables } from \"../src/registry.js\";\n+import { listTables, migrate } from \"../src/registry.js\";\n \n-// FLAKY (test order): passes only when migrate.test.js happened to run first.\n test(\"report lists the users table\", () => {\n+  migrate();\n   assert.ok(listTables().includes(\"users\"));\n });"
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "startedAt": "2026-12-22T18:38:18.868Z",
+      "finishedAt": "2026-12-22T18:42:02.449Z",
+      "proposal": {
+        "decision": "patch",
+        "confidence": 1,
+        "summary": "Call migrate() in the test to ensure the database is properly initialized.",
+        "reason": "The test report lists the users table fails because it relies on the database being migrated by another test file. Adding the migrate() call directly in the test ensures it runs reliably regardless of test execution order."
+      },
+      "commit": "6f8ad32a616eae06bc00ad4789b67727784f8f0a",
+      "diff": "diff --git a/target-repo/test/report.test.js b/target-repo/test/report.test.js\nindex 7f0bfe2..6f5036b 100644\n--- a/target-repo/test/report.test.js\n+++ b/target-repo/test/report.test.js\n@@ -1,8 +1,8 @@\n import { test } from \"node:test\";\n import assert from \"node:assert/strict\";\n-import { listTables } from \"../src/registry.js\";\n+import { listTables, migrate } from \"../src/registry.js\";\n \n-// FLAKY (test order): passes only when migrate.test.js happened to run first.\n test(\"report lists the users table\", () => {\n+  migrate();\n   assert.ok(listTables().includes(\"users\"));\n });",
+      "verify": {
+        "planned": 20,
+        "runs": 20,
+        "failures": 0,
+        "missing": 0
+      },
+      "suite": {
+        "exitCode": 1,
+        "tests": 13,
+        "regressions": [],
+        "knownFlakyFailures": [
+          "test/pricing.test.js > book costs its catalog price"
+        ],
+        "missingTests": []
+      },
+      "sonar": {
+        "status": "OK",
+        "via": "pull_request",
+        "link": "https://sonarcloud.io/summary/new_code?id=themaheshrm_flakehunter&pullRequest=5",
+        "conditions": [
+          {
+            "metric": "new_reliability_rating",
+            "status": "OK",
+            "actual": "1",
+            "threshold": "1"
+          },
+          {
+            "metric": "new_security_rating",
+            "status": "OK",
+            "actual": "1",
+            "threshold": "1"
+          },
+          {
+            "metric": "new_maintainability_rating",
+            "status": "OK",
+            "actual": "1",
+            "threshold": "1"
+          },
+          {
+            "metric": "new_duplicated_lines_density",
+            "status": "OK",
+            "actual": "0.0",
+            "threshold": "3"
+          },
+          {
+            "metric": "new_security_hotspots_reviewed",
+            "status": "OK",
+            "actual": "100.0",
+            "threshold": "100"
+          }
+        ]
+      },
+      "outcome": "VERIFIED",
+      "feedback": null
+    }
+  ],
+  "attemptCount": 1,
+  "llm": {
+    "model": "gemini:gemini-3.5-flash-lite",
+    "calls": 2,
+    "costUsd": 0.024065,
+    "costInr": 2.0456,
+    "usdInrRate": 85,
+    "rateSource": "fixed rate from scout.config.json nightShift.usdInrRate (not a live exchange rate)",
+    "costSource": "Omega spend-budget ledger (Omega list price x reported token usage)"
+  },
+  "duration": {
+    "startedAt": "2026-12-22T18:38:01.352Z",
+    "finishedAt": "2026-12-22T18:42:04.556Z",
+    "seconds": 243
+  },
+  "evidence": {
+    "log": "C:\\Users\\mahes\\OneDrive\\Desktop\\flakehunter\\agents\\runs\\shift-20261222-183410-0681.jsonl"
+  }
+}

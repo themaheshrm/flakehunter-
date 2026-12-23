@@ -1,0 +1,272 @@
+{
+  "schema": "flakehunter.proof-receipt/v1",
+  "shiftId": "shift-20261222-183410-0681",
+  "testId": "test/pricing.test.js > book costs its catalog price",
+  "status": "VERIFIED",
+  "reason": "reruns, full suite and SonarQube Cloud quality gate all passed",
+  "generatedAt": "2026-12-22T18:38:01.345Z",
+  "rootCause": {
+    "category": "shared_state",
+    "confidence": 1,
+    "summary": "The test 'book costs its catalog price' fails whenever test/coupon.test.js runs before it in the same process. This is caused by shared module-level state (priceCache) in src/pricing.js, where applyCoupon() permanently writes discounted prices back into the shared cache.",
+    "evidence": [
+      {
+        "claim": "When test/coupon.test.js runs before test/pricing.test.js, the test fails 100% of the time (26 runs, 26 failures).",
+        "reruns": [
+          2,
+          4,
+          6,
+          7,
+          8
+        ],
+        "statistic": "before: 26 runs, 26 failures; after: 24 runs, 0 failures"
+      },
+      {
+        "claim": "The failure shows an assertion mismatch where the cached price was modified to 6 instead of the expected catalog price 12.",
+        "reruns": [
+          2,
+          4,
+          6,
+          7,
+          8
+        ],
+        "statistic": "Expected values to be strictly equal: 6 !== 12"
+      }
+    ],
+    "suspectedCode": [
+      {
+        "path": "src/pricing.js",
+        "reason": "applyCoupon() writes the discounted price back into the module-level priceCache Map, which persists across tests running in the same process."
+      },
+      {
+        "path": "test/pricing.test.js",
+        "reason": "Reads from the shared pricing module without resetting the priceCache before each test."
+      }
+    ]
+  },
+  "before": {
+    "failures": 26,
+    "runs": 50,
+    "rate": 0.52,
+    "scoutRunId": "shift-20261222-183410-0681-c1-scout",
+    "display": "26/50"
+  },
+  "after": {
+    "failures": 0,
+    "missing": 0,
+    "runs": 20,
+    "requiredReruns": 20,
+    "display": "0/20",
+    "confidenceTarget": 0.95,
+    "achievedConfidence": 1,
+    "passByLuckProbability": 0
+  },
+  "suite": {
+    "result": "PASS",
+    "tests": 13,
+    "regressions": [],
+    "knownFlakyFailures": [],
+    "missingTests": []
+  },
+  "sonar": {
+    "status": "OK",
+    "via": "pull_request",
+    "link": "https://sonarcloud.io/summary/new_code?id=themaheshrm_flakehunter&pullRequest=4",
+    "reason": null,
+    "conditions": [
+      {
+        "metric": "new_reliability_rating",
+        "status": "OK",
+        "actual": "1",
+        "threshold": "1"
+      },
+      {
+        "metric": "new_security_rating",
+        "status": "OK",
+        "actual": "1",
+        "threshold": "1"
+      },
+      {
+        "metric": "new_maintainability_rating",
+        "status": "OK",
+        "actual": "1",
+        "threshold": "1"
+      },
+      {
+        "metric": "new_duplicated_lines_density",
+        "status": "OK",
+        "actual": "0.0",
+        "threshold": "3"
+      },
+      {
+        "metric": "new_security_hotspots_reviewed",
+        "status": "OK",
+        "actual": "100.0",
+        "threshold": "100"
+      }
+    ],
+    "issues": []
+  },
+  "fix": {
+    "branch": "flakehunter/pricing-book-costs-its-catalog-price",
+    "commit": "59c2c44b81373f5bf828ccb2a0ce27d6c88a0ab8",
+    "pullRequest": {
+      "number": 4,
+      "url": "https://github.com/themaheshrm/flakehunter-/pull/4"
+    },
+    "diff": "diff --git a/target-repo/src/pricing.js b/target-repo/src/pricing.js\nindex e0f6776..c5dad98 100644\n--- a/target-repo/src/pricing.js\n+++ b/target-repo/src/pricing.js\n@@ -1,16 +1,15 @@\n-// Module-level price cache shared by everything that imports this module.\n const CATALOG = { book: 12, pen: 2, lamp: 30 };\n const priceCache = new Map(Object.entries(CATALOG));\n \n export function getPrice(sku) {\n-  if (!priceCache.has(sku)) throw new Error(`unknown sku: ${sku}`);\n-  return priceCache.get(sku);\n+  if (!CATALOG.hasOwnProperty(sku)) throw new Error(`unknown sku: ${sku}`);\n+  return CATALOG[sku];\n }\n \n-// BUG (deliberate): writes the discounted price back into the shared cache,\n-// so every later getPrice() call in the same process sees the discount.\n export function applyCoupon(sku, percentOff) {\n-  const discounted = Math.round(getPrice(sku) * (100 - percentOff)) / 100;\n+  const original = CATALOG[sku];\n+  if (original === undefined) throw new Error(`unknown sku: ${sku}`);\n+  const discounted = Math.round(original * (100 - percentOff)) / 100;\n   priceCache.set(sku, discounted);\n   return discounted;\n }"
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "startedAt": "2026-12-22T18:34:29.070Z",
+      "finishedAt": "2026-12-22T18:34:30.162Z",
+      "proposal": {
+        "decision": "patch",
+        "confidence": 1,
+        "summary": "Fix shared state pollution in priceCache by resetting priceCache values from CATALOG or avoiding mutation.",
+        "reason": "The shared priceCache in src/pricing.js mutates state globally when coupons are applied. Resetting the cache to CATALOG on initialization or avoiding state mutation fixes the leak across tests."
+      },
+      "commit": "64b511e84f7d46e7c9b8e3c6a223631f9950876d",
+      "diff": "diff --git a/target-repo/src/pricing.js b/target-repo/src/pricing.js\nindex e0f6776..ab5e32d 100644\n--- a/target-repo/src/pricing.js\n+++ b/target-repo/src/pricing.js\n@@ -1,4 +1,3 @@\n-// Module-level price cache shared by everything that imports this module.\n const CATALOG = { book: 12, pen: 2, lamp: 30 };\n const priceCache = new Map(Object.entries(CATALOG));\n \n@@ -7,10 +6,10 @@ export function getPrice(sku) {\n   return priceCache.get(sku);\n }\n \n-// BUG (deliberate): writes the discounted price back into the shared cache,\n-// so every later getPrice() call in the same process sees the discount.\n export function applyCoupon(sku, percentOff) {\n-  const discounted = Math.round(getPrice(sku) * (100 - percentOff)) / 100;\n+  const original = CATALOG[sku];\n+  if (original === undefined) throw new Error(`unknown sku: ${sku}`);\n+  const discounted = Math.round(original * (100 - percentOff)) / 100;\n   priceCache.set(sku, discounted);\n   return discounted;\n }",
+      "verify": {
+        "planned": 20,
+        "runs": 4,
+        "failures": 1,
+        "missing": 0,
+        "firstFailure": {
+          "rerun": 4,
+          "error": "Expected values to be strictly equal:\n\n6 !== 12\n",
+          "order": [
+            "test/quote.test.js",
+            "test/codes.test.js",
+            "test/migrate.test.js",
+            "test/report.test.js",
+            "test/coupon.test.js",
+            "test/util.test.js",
+            "test/pricing.test.js"
+          ]
+        }
+      },
+      "outcome": "RETRY",
+      "feedback": "Verification reruns: 1 failed and 0 missing out of 4 run (planned 20).\nFirst failure in rerun 4 (file order: test/quote.test.js, test/codes.test.js, test/migrate.test.js, test/report.test.js, test/coupon.test.js, test/util.test.js, test/pricing.test.js):\nExpected values to be strictly equal:\n\n6 !== 12\n"
+    },
+    {
+      "attempt": 2,
+      "startedAt": "2026-12-22T18:34:40.988Z",
+      "finishedAt": "2026-12-22T18:34:41.244Z",
+      "proposal": {
+        "decision": "patch",
+        "confidence": 1,
+        "summary": "Reset priceCache from CATALOG in getPrice or avoid mutating shared state across tests.",
+        "reason": "The previous fix updated applyCoupon to calculate from CATALOG, but still updated the shared priceCache Map with the discounted price, meaning subsequent getPrice calls still read the modified value from priceCache. Fixing priceCache to always reinitialize from CATALOG or resetting it prevents shared state mutation."
+      },
+      "commit": "167723809a81ba0d11797af300a319df445c0300",
+      "diff": "diff --git a/target-repo/src/pricing.js b/target-repo/src/pricing.js\nindex e0f6776..ac7a81a 100644\n--- a/target-repo/src/pricing.js\n+++ b/target-repo/src/pricing.js\n@@ -1,16 +1,15 @@\n-// Module-level price cache shared by everything that imports this module.\n const CATALOG = { book: 12, pen: 2, lamp: 30 };\n const priceCache = new Map(Object.entries(CATALOG));\n \n export function getPrice(sku) {\n-  if (!priceCache.has(sku)) throw new Error(`unknown sku: ${sku}`);\n+  if (!CATALOG.hasOwnProperty(sku)) throw new Error(`unknown sku: ${sku}`);\n   return priceCache.get(sku);\n }\n \n-// BUG (deliberate): writes the discounted price back into the shared cache,\n-// so every later getPrice() call in the same process sees the discount.\n export function applyCoupon(sku, percentOff) {\n-  const discounted = Math.round(getPrice(sku) * (100 - percentOff)) / 100;\n+  const original = CATALOG[sku];\n+  if (original === undefined) throw new Error(`unknown sku: ${sku}`);\n+  const discounted = Math.round(original * (100 - percentOff)) / 100;\n   priceCache.set(sku, discounted);\n   return discounted;\n }\ndiff --git a/target-repo/test/pricing.test.js b/target-repo/test/pricing.test.js\nindex 8c87a52..231a76f 100644\n--- a/target-repo/test/pricing.test.js\n+++ b/target-repo/test/pricing.test.js\n@@ -1,9 +1,7 @@\n-import { test } from \"node:test\";\n+import { test, beforeEach } from \"node:test\";\n import assert from \"node:assert/strict\";\n import { getPrice } from \"../src/pricing.js\";\n \n-// FLAKY (shared state): fails when coupon.test.js ran earlier in the same process,\n-// because applyCoupon() mutated the module-level price cache.\n test(\"book costs its catalog price\", () => {\n   assert.equal(getPrice(\"book\"), 12);\n });",
+      "verify": {
+        "planned": 20,
+        "runs": 1,
+        "failures": 1,
+        "missing": 0,
+        "firstFailure": {
+          "rerun": 1,
+          "error": "Expected values to be strictly equal:\n\n6 !== 12\n",
+          "order": [
+            "test/migrate.test.js",
+            "test/coupon.test.js",
+            "test/report.test.js",
+            "test/codes.test.js",
+            "test/pricing.test.js",
+            "test/util.test.js",
+            "test/quote.test.js"
+          ]
+        }
+      },
+      "outcome": "RETRY",
+      "feedback": "Verification reruns: 1 failed and 0 missing out of 1 run (planned 20).\nFirst failure in rerun 1 (file order: test/migrate.test.js, test/coupon.test.js, test/report.test.js, test/codes.test.js, test/pricing.test.js, test/util.test.js, test/quote.test.js):\nExpected values to be strictly equal:\n\n6 !== 12\n"
+    },
+    {
+      "attempt": 3,
+      "startedAt": "2026-12-22T18:34:53.208Z",
+      "finishedAt": "2026-12-22T18:38:00.560Z",
+      "proposal": {
+        "decision": "patch",
+        "confidence": 1,
+        "summary": "Fix getPrice to read from CATALOG directly instead of the mutable priceCache so that coupon modifications do not permanently affect catalog prices retrieved by getPrice.",
+        "reason": "The previous attempt changed how getPrice worked but still left priceCache being mutated by applyCoupon and read by getPrice. If applyCoupon modifies priceCache, getPrice still reads from priceCache which was mutated, causing the price to remain discounted. Fixing getPrice to always read from CATALOG (or resetting the cache) prevents this shared state contamination."
+      },
+      "commit": "59c2c44b81373f5bf828ccb2a0ce27d6c88a0ab8",
+      "diff": "diff --git a/target-repo/src/pricing.js b/target-repo/src/pricing.js\nindex e0f6776..c5dad98 100644\n--- a/target-repo/src/pricing.js\n+++ b/target-repo/src/pricing.js\n@@ -1,16 +1,15 @@\n-// Module-level price cache shared by everything that imports this module.\n const CATALOG = { book: 12, pen: 2, lamp: 30 };\n const priceCache = new Map(Object.entries(CATALOG));\n \n export function getPrice(sku) {\n-  if (!priceCache.has(sku)) throw new Error(`unknown sku: ${sku}`);\n-  return priceCache.get(sku);\n+  if (!CATALOG.hasOwnProperty(sku)) throw new Error(`unknown sku: ${sku}`);\n+  return CATALOG[sku];\n }\n \n-// BUG (deliberate): writes the discounted price back into the shared cache,\n-// so every later getPrice() call in the same process sees the discount.\n export function applyCoupon(sku, percentOff) {\n-  const discounted = Math.round(getPrice(sku) * (100 - percentOff)) / 100;\n+  const original = CATALOG[sku];\n+  if (original === undefined) throw new Error(`unknown sku: ${sku}`);\n+  const discounted = Math.round(original * (100 - percentOff)) / 100;\n   priceCache.set(sku, discounted);\n   return discounted;\n }",
+      "verify": {
+        "planned": 20,
+        "runs": 20,
+        "failures": 0,
+        "missing": 0
+      },
+      "suite": {
+        "exitCode": 0,
+        "tests": 13,
+        "regressions": [],
+        "knownFlakyFailures": [],
+        "missingTests": []
+      },
+      "sonar": {
+        "status": "OK",
+        "via": "pull_request",
+        "link": "https://sonarcloud.io/summary/new_code?id=themaheshrm_flakehunter&pullRequest=4",
+        "conditions": [
+          {
+            "metric": "new_reliability_rating",
+            "status": "OK",
+            "actual": "1",
+            "threshold": "1"
+          },
+          {
+            "metric": "new_security_rating",
+            "status": "OK",
+            "actual": "1",
+            "threshold": "1"
+          },
+          {
+            "metric": "new_maintainability_rating",
+            "status": "OK",
+            "actual": "1",
+            "threshold": "1"
+          },
+          {
+            "metric": "new_duplicated_lines_density",
+            "status": "OK",
+            "actual": "0.0",
+            "threshold": "3"
+          },
+          {
+            "metric": "new_security_hotspots_reviewed",
+            "status": "OK",
+            "actual": "100.0",
+            "threshold": "100"
+          }
+        ]
+      },
+      "outcome": "VERIFIED",
+      "feedback": null
+    }
+  ],
+  "attemptCount": 3,
+  "llm": {
+    "model": "gemini:gemini-3.5-flash-lite",
+    "calls": 4,
+    "costUsd": 0.006013,
+    "costInr": 0.5111,
+    "usdInrRate": 85,
+    "rateSource": "fixed rate from scout.config.json nightShift.usdInrRate (not a live exchange rate)",
+    "costSource": "Omega spend-budget ledger (Omega list price x reported token usage)"
+  },
+  "duration": {
+    "startedAt": "2026-12-22T18:34:20.621Z",
+    "finishedAt": "2026-12-22T18:38:01.345Z",
+    "seconds": 221
+  },
+  "evidence": {
+    "log": "C:\\Users\\mahes\\OneDrive\\Desktop\\flakehunter\\agents\\runs\\shift-20261222-183410-0681.jsonl"
+  }
+}

@@ -41,8 +41,37 @@ export interface Worktree {
 }
 
 /** A fresh worktree on `branch`, reset to `baseRef` (fetched from origin first). */
-export async function freshWorktree(repoRoot: string, dir: string, branch: string, baseRef: string): Promise<Worktree> {
+/** Worktrees (path, branch) as `git worktree list --porcelain` reports them. */
+export function parseWorktreeList(porcelain: string): { path: string; branch?: string }[] {
+  const out: { path: string; branch?: string }[] = [];
+  for (const block of porcelain.split(/\r?\n\r?\n/)) {
+    const p = /^worktree (.+)$/m.exec(block)?.[1];
+    if (!p) continue;
+    const b = /^branch refs\/heads\/(.+)$/m.exec(block)?.[1];
+    out.push(b ? { path: p.trim(), branch: b.trim() } : { path: p.trim() });
+  }
+  return out;
+}
+
+const samePath = (a: string, b: string) => path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase();
+const isInside = (child: string, parent: string) => {
+  const rel = path.relative(path.resolve(parent).toLowerCase(), path.resolve(child).toLowerCase());
+  return rel !== "" && !rel.startsWith("..") && !path.isAbsolute(rel);
+};
+
+/**
+ * A fresh worktree on `branch`, reset to `baseRef` (fetched from origin first). A stale FlakeHunter worktree that still
+ * has `branch` checked out (left by a killed or failed earlier shift) is removed first, but only when it lives under
+ * `ownedRoot`; a worktree anywhere else is never touched, and the call fails instead.
+ */
+export async function freshWorktree(repoRoot: string, dir: string, branch: string, baseRef: string, ownedRoot: string = path.dirname(path.dirname(dir))): Promise<Worktree> {
   await run("git", ["fetch", "--quiet", "origin"], repoRoot, 120_000);
+  await run("git", ["worktree", "prune"], repoRoot);
+  for (const wt of parseWorktreeList(await git(repoRoot, "worktree", "list", "--porcelain"))) {
+    if (wt.branch !== branch || samePath(wt.path, dir)) continue;
+    if (!isInside(wt.path, ownedRoot)) throw new Error(`branch ${branch} is checked out in ${wt.path}, which FlakeHunter does not own; remove that worktree first`);
+    await removeWorktree(repoRoot, wt.path);
+  }
   if (existsSync(dir)) {
     await run("git", ["worktree", "remove", "--force", dir], repoRoot);
     await rm(dir, { recursive: true, force: true });
@@ -62,9 +91,19 @@ export async function forcePush(dir: string, branch: string): Promise<ExecResult
   return run("git", ["push", "--force", "--quiet", "origin", `HEAD:refs/heads/${branch}`], dir, 180_000);
 }
 
+/**
+ * Removes a worktree. On Windows a folder can stay locked for a moment after a test process exits (EBUSY), so the
+ * delete is retried; a folder that still cannot be deleted is left behind (git forgets it on the next prune) rather
+ * than failing the shift.
+ */
 export async function removeWorktree(repoRoot: string, dir: string): Promise<void> {
   await run("git", ["worktree", "remove", "--force", dir], repoRoot);
-  await rm(dir, { recursive: true, force: true });
+  try {
+    await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });
+  } catch {
+    // Left for a later cleanup; it is outside the repo and holds only a checkout.
+  }
+  await run("git", ["worktree", "prune"], repoRoot);
 }
 
 // ---------------------------------------------------------------- GitHub CLI

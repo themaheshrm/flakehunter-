@@ -39,7 +39,7 @@ async function loadNightConfig(overrides: { budgetUsd?: string; only?: string })
     scoutReruns: n.scoutReruns ?? 50,
     maxAttempts: n.maxAttempts ?? 3,
     budgetUsd,
-    model: process.env.FLAKEHUNTER_MODEL ?? n.model ?? "gemini:gemini-2.5-flash",
+    model: process.env.FLAKEHUNTER_MODEL ?? n.model ?? "gemini:gemini-3.5-flash-lite",
     usdInrRate: n.usdInrRate ?? 85,
     sonarMode: n.sonarMode ?? "auto",
     sonarBranchWaitMinutes: n.sonarBranchWaitMinutes ?? 3,
