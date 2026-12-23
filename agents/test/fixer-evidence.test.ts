@@ -101,11 +101,20 @@ describe("misc", () => {
     assert.ok(isTransientLlmError(Object.assign(new Error("Too Many Requests"), { status: 429 })));
     assert.ok(isTransientLlmError(new Error("RESOURCE_EXHAUSTED: quota exceeded")));
     assert.ok(isTransientLlmError(new Error("fetch failed")));
+    assert.ok(isTransientLlmError(new Error("Model provider gemini:x stream ended before a finish_reason or [DONE] (chat.completions): the answer is incomplete.")));
     assert.ok(isTransientLlmError(Object.assign(new Error("x"), { status: 503 })));
     assert.ok(!isTransientLlmError(Object.assign(new Error("API key not valid"), { status: 400 })));
   });
   test("branch slugs are safe and stable", () => {
     assert.equal(slugForTest(T), "pricing-book-costs-its-catalog-price");
     assert.equal(slugForTest("test/util.test.js > util > add sums two numbers"), "util-util-add-sums-two-numbers");
+  });
+});
+
+describe("parseWorktreeList", () => {
+  test("reads paths and branches from git worktree list --porcelain", async () => {
+    const { parseWorktreeList } = await import("../src/git.ts");
+    const out = parseWorktreeList("worktree C:/repo\nHEAD abc\nbranch refs/heads/main\n\nworktree C:/w/x\nHEAD def\nbranch refs/heads/flakehunter/x\n\nworktree C:/other\nHEAD 123\ndetached\n");
+    assert.deepEqual(out, [{ path: "C:/repo", branch: "main" }, { path: "C:/w/x", branch: "flakehunter/x" }, { path: "C:/other" }]);
   });
 });

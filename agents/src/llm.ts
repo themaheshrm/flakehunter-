@@ -44,7 +44,7 @@ export function isTransientLlmError(error: unknown): boolean {
   const status = Number(e?.status ?? e?.statusCode);
   if ([408, 409, 425, 429, 500, 502, 503, 504, 529].includes(status)) return true;
   const text = `${String(e?.name ?? "")} ${String(e?.code ?? "")} ${String(e?.message ?? error)}`;
-  return /\b(429|408|500|502|503|504)\b|rate.?limit|quota|RESOURCE_EXHAUSTED|UNAVAILABLE|overloaded|timed? ?out|timeout|ECONNRESET|ECONNREFUSED|ENOTFOUND|EAI_AGAIN|ETIMEDOUT|fetch failed|socket hang up|network/i.test(text);
+  return /\b(429|408|500|502|503|504)\b|rate.?limit|quota|RESOURCE_EXHAUSTED|UNAVAILABLE|overloaded|timed? ?out|timeout|ECONNRESET|ECONNREFUSED|ENOTFOUND|EAI_AGAIN|ETIMEDOUT|fetch failed|socket hang up|network|stream ended|answer is incomplete/i.test(text);
 }
 
 export class Llm {
@@ -58,7 +58,9 @@ export class Llm {
     this.model = options.model;
     this.calls = options.initialSpend.calls;
     this.ledger = createSpendBudgetLedger({
-      policy: { maxRunUsd: options.budgetUsd, mode: "block" },
+      // reserveOutputTokens: without it, block mode caps an undeclared route at 1,024 output tokens, which cuts off
+      // the Fixer's whole-file answers (seen as "stream ended before a finish_reason").
+      policy: { maxRunUsd: options.budgetUsd, mode: "block", reserveOutputTokens: 8192 },
       initialSpend: { usd: options.initialSpend.usd, inputTokens: options.initialSpend.inputTokens, outputTokens: options.initialSpend.outputTokens, totalTokens: options.initialSpend.totalTokens },
     });
   }
