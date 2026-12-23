@@ -1,0 +1,17 @@
+{
+  "shiftId": "shift-20261223-034217-10f3",
+  "startedAt": "2026-12-23T03:42:17.253Z",
+  "deadline": "2026-12-23T10:42:17.253Z",
+  "finishedAt": "2026-12-23T10:42:27.375Z",
+  "doneReason": "deadline reached",
+  "cycles": 948,
+  "ticks": 1000,
+  "spend": {
+    "usd": 0,
+    "inputTokens": 0,
+    "outputTokens": 0,
+    "totalTokens": 0,
+    "calls": 0
+  },
+  "handled": {}
+}
